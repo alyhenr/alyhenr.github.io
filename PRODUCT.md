@@ -29,7 +29,7 @@ Alysson's site at alyhenr.github.io, in pt-BR: his storefront for sites for Braz
 - **Its privacy policy** (`/plugins/alvaras/privacidade/`):
   - A verbatim copy of `PRIVACY.md` from the extension's repo (alvaras-pg). Static HTML, with no script.
   - Its URL was submitted to the stores and is frozen.
-- **Privacidade** (`/privacidade.html`): the contact form's privacy policy: what the form receives and why, Turnstile under Cloudflare's policy, who sees it, the retention (while the agency job is open; 90 days for a request that went nowhere), the LGPD rights, and the e-mail for data requests (the only page besides the Alvarás policy that shows one). Static, no script.
+- **Privacidade** (`/privacidade.html`): the contact form's privacy policy: what the form receives and why, Turnstile under Cloudflare's policy, who sees it (the owner only, on his own computer; no automatic answers), where it's processed (Cloudflare, possibly abroad), the retention (while the agency job is open; up to 90 days for a request that went nowhere; the Gateway's own 30 days at most and the IP's hash for hours), the LGPD rights, and the e-mail for data requests (the only page besides the Alvarás policy that shows one). Static, no script.
 - **A custom 404** at any depth. The old template's addresses (`/projects.html`, `/contact.html`, `/blog…`) send visitors to the new pages.
 - **Light and dark**: the light sections follow the phone's mode; the stage is always dark.
 

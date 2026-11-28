@@ -53,7 +53,7 @@ There is no backend of its own, no database, no API keys and no environment vari
 ## Data
 - None is stored.
 - The content lives in the HTML; the prices live in `vendor/web/prices/prices.json`.
-- The site stores nothing. The contact form's data goes to the Gateway; `privacidade.html` says what, why, who sees it, the retention (while the lead's agency job is open; 90 days for one that went nowhere), Turnstile, and the e-mail for data requests.
+- The site stores nothing. The contact form's data goes to the Gateway; `privacidade.html` says what, why, who sees it, the retention (while the lead's agency job is open; up to 90 days for one that went nowhere; the Gateway itself holds a message until Core pulls it, 30 days at most, and the IP only as a salted hash for hours), processing outside Brazil (Cloudflare), that only the owner answers, Turnstile, and the e-mail for data requests.
 - The Alvarás privacy policy page is a verbatim copy of `PRIVACY.md` in the extension's own repo (alvaras-pg).
 
 ## QA
