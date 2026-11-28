@@ -30,7 +30,7 @@ Every page writes out the same header (`.site-head`, nav `aria-label="Site"`) an
 
 ## Vendored (`vendor/`, never edited here)
 - `vendor/web/prices/`: the web agency's catalogue, prices 1.1.0 (`prices.json`, `quote.mjs`, README, CHANGELOG). Only `prices.json` and `quote.mjs` are published.
-- `vendor/studio/traco-wireframe/`: Studio's line scene 1.0.0 (`index.js` and its kit files, README with the interface, CHANGELOG, `plates/`). Not published as is: the site serves its bundle (`js/scene/`) and the plates made from it.
+- `vendor/studio/traco-wireframe/`: Studio's line scene 1.0.1 (`index.js` and its kit files, README with the interface, CHANGELOG, `plates/`). Not published as is: the site serves its bundle (`js/scene/`) and the plates made from it.
 
 ## Tools (ours, never published)
 - `tools/bundle-scene.mjs`: bundles the scene with three into `js/scene/traco-wireframe.js` (`--check`: current and within budget; the QA's `scene` step).

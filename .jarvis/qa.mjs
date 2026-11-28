@@ -488,13 +488,6 @@ async function checks(qa, base) {
   });
 }
 
-/**
- * three's console.error from Studio's traco-wireframe 1.0.0: its line geometry's 2D quad has no z, so
- * the renderer's depth sort (computeBoundingSphere) gets NaN. Harmless (both meshes draw, culling is
- * off); fixed in Studio's 1.0.1 (asked for 12/11). Drop this when that version is taken.
- */
-const SCENE_NAN = /THREE\.BufferGeometry\.computeBoundingSphere\(\): Computed radius is NaN/;
-
 const steps = [
   { name: 'install', run: ['npm', 'ci', '--no-audit', '--no-fund'] },
   { name: 'syntax', run: async () => syntax(), onPaths: true },
@@ -515,6 +508,5 @@ process.exit(
     need: ['install', 'published'],
     build: { command: ['node', join(ROOT, '.jarvis/serve.mjs'), '{port}', SITE] },
     checks,
-    browse: { allow: [SCENE_NAN] },
   }),
 );

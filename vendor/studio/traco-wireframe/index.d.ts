@@ -6,7 +6,7 @@ export type Inputs = {
   reducedMotion?: boolean;
   /** `#rrggbb` colours; any subset. */
   palette?: Partial<Palette>;
-  /** Once, after the first frames are drawn. `firstFrameMs`: the setup and the first frame, on the CPU. */
+  /** Once, after the second frame is drawn. `firstFrameMs`: the setup and the first frame, on the CPU (a cold frame: record it, don't judge the device by it). */
   onReady?: (info: { firstFrameMs: number }) => void;
   /** A beat starts (1..5), in either scroll direction; also once on the first frame. */
   onBeat?: (beat: 1 | 2 | 3 | 4 | 5) => void;
@@ -19,7 +19,19 @@ export type Inputs = {
   /** Previews only (with `smooth: false`): the drift's clock, in seconds. */
   idle?: number;
 };
-export type Handle = { update(inputs: Partial<Inputs>): void; destroy(): void; draw(): void; info(): { frames: number; drawCalls: number; triangles: number; ready: boolean; width: number; height: number; pixelRatio: number } };
+export type Handle = {
+  /**
+   * Merges the inputs and always draws again, even when nothing changed: one draw, inside a requestAnimationFrame
+   * callback queued at this call (or the one already waiting), so on the next animation frame. Several updates before
+   * that frame make one draw. Nothing after destroy().
+   */
+  update(inputs: Partial<Inputs>): void;
+  destroy(): void;
+  /** Draws a frame now, outside any animation frame (Studio's measurements). */
+  draw(): void;
+  /** The frames drawn so far, and the last frame's draw calls and triangles. */
+  info(): { frames: number; drawCalls: number; triangles: number; ready: boolean; width: number; height: number; pixelRatio: number };
+};
 export function mount(el: HTMLElement, inputs?: Inputs): Handle;
 /** Where each beat starts, and each beat's settled moment (what the plates and reduced motion show). */
 export const BEATS: number[];

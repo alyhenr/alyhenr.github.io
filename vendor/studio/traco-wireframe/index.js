@@ -1,7 +1,7 @@
 // traco-wireframe: loose chalk segments gather, beat by beat, into the wireframe of a small-business site on a phone.
 // One ES module: mount(el, inputs) -> { update, destroy }. Everything is a pure function of `progress` (and of the
 // idle clock in beat 1), so scrolling back un-builds it. Two draw calls: the quads (vignette, glow, fills), the lines.
-import { WebGLRenderer, Scene, PerspectiveCamera, Mesh, ShaderMaterial, BufferGeometry, BufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute } from "three";
+import { WebGLRenderer, Scene, PerspectiveCamera, Mesh, ShaderMaterial, BufferGeometry, BufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Sphere, Vector3 } from "three";
 import { scaffold } from "./scaffold.js";
 import { createRig } from "./rig.js";
 import { createIdle } from "./idle.js";
@@ -284,6 +284,9 @@ const inner = scaffold((ctx) => {
   quads.setAttribute("tint", quadColorAttr);
   quads.setAttribute("info", new BufferAttribute(quadInfo, 3));
   quads.setIndex(quadIndex);
+  // Both meshes are drawn whole and in renderOrder: an endless sphere, so three never computes one for its depth sort.
+  // (The lines' "position" is a 2D corner: computing its sphere gives NaN and a console.error on every mount.)
+  quads.boundingSphere = new Sphere(new Vector3(), Infinity);
   const quadMesh = new Mesh(quads, material(QUAD_VERT, QUAD_FRAG));
 
   // The lines: one instanced quad per segment.
@@ -299,6 +302,7 @@ const inner = scaffold((ctx) => {
   lines.setAttribute("iColor", new InterleavedBufferAttribute(buffer, 4, 6));
   lines.setAttribute("iWidth", new InterleavedBufferAttribute(buffer, 2, 10));
   lines.instanceCount = count;
+  lines.boundingSphere = new Sphere(new Vector3(), Infinity);
   const lineMesh = new Mesh(lines, material(LINE_VERT, LINE_FRAG));
   for (const mesh of [quadMesh, lineMesh]) (mesh.frustumCulled = false), scene.add(mesh);
   quadMesh.renderOrder = 0;

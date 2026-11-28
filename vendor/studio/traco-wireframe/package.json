@@ -1,6 +1,6 @@
 {
   "name": "traco-wireframe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "UNLICENSED",
   "type": "module",
   "description": "A scroll-scrubbed Three.js line scene: chalk segments gather into the wireframe of a site on a phone",
