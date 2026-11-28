@@ -33,7 +33,9 @@
   <!--
     The site's privacy policy: the form's data, through the Gateway. It fills the blanks of the
     Gateway's docs/PRIVACY.md with the owner's answers (12/11): Turnstile under Cloudflare's policy,
-    the retention, and the contact e-mail for data requests. That e-mail appears on this page only
+    the retention, and the contact e-mail for data requests; and (28/11) the Gateway's own facts
+    (30 days at most, the IP's salted hash, processing outside Brazil) and that messages are kept
+    on the owner's computer and answered by him only. That e-mail appears on this page only
     (the QA's `published` check allows it here and nowhere else). Static on purpose: no script.
   -->
   <section class="section section--first" aria-label="Política de privacidade">
@@ -43,7 +45,7 @@
 
         <p>
           <strong>Última atualização:</strong>
-          <time datetime="2026-11-13">13 de novembro de 2026</time>
+          <time datetime="2026-11-28">28 de novembro de 2026</time>
         </p>
 
         <hr class="divider" />
@@ -74,9 +76,15 @@
           <li>a estimativa da calculadora ou o pacote escolhido, quando houver.</li>
         </ul>
         <p>
-          O pedido vai para o Gateway, o serviço que eu mantenho para receber os formulários dos
-          meus sites. Como todo servidor, ele vê o endereço IP de quem envia; isso serve só para
-          barrar abuso, como envios demais em pouco tempo.
+          O pedido vai para o Gateway, o serviço que eu mantenho, hospedado na Cloudflare, para
+          receber os formulários dos meus sites. Ele guarda a mensagem só até o meu sistema
+          recebê-la e então a apaga; se isso não acontecer, ela é apagada depois de 30 dias, no
+          máximo.
+        </p>
+        <p>
+          Como todo servidor, ele vê o endereço IP de quem envia, mas o IP nunca é guardado junto
+          com a mensagem. Para barrar abuso, como envios demais em pouco tempo, fica guardada só
+          uma forma embaralhada e irreversível dele (um hash com sal), apagada em poucas horas.
         </p>
 
         <h2>Para que servem</h2>
@@ -103,10 +111,17 @@
 
         <h2>Quem mais vê</h2>
         <p>
-          Só eu leio os pedidos. Pelo Gateway, eles chegam às ferramentas que eu uso para
-          organizar os trabalhos da minha agência de sites, onde cada um vira um contato a
-          responder.
+          Só eu leio os pedidos. Do Gateway, eles vêm para o meu próprio computador, para as
+          ferramentas que eu uso para organizar os trabalhos da minha agência de sites, onde
+          cada um vira um contato a responder. Ninguém recebe resposta automática: quem responde
+          sou eu, pessoalmente.
           Não compartilho seus dados com terceiros, a não ser quando a lei exigir.
+        </p>
+        <h2>Onde os dados são tratados</h2>
+        <p>
+          A Cloudflare, que hospeda o Gateway e o Turnstile, tem servidores em muitos países, então
+          seus dados podem ser tratados fora do Brasil, com as garantias que a LGPD exige para a
+          transferência internacional de dados.
         </p>
 
         <h2>Por quanto tempo ficam guardados</h2>
@@ -116,8 +131,8 @@
             Quando ele fecha, os dados são apagados.
           </li>
           <li>
-            Uma mensagem que nunca virou trabalho, ou um contato que não foi adiante: apagados
-            depois de <strong>90 dias</strong>.
+            Uma mensagem que nunca virou trabalho, ou um contato que não foi adiante: guardados
+            por até <strong>90 dias</strong> e depois apagados.
           </li>
         </ul>
 
