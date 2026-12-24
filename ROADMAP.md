@@ -1,10 +1,8 @@
 # Roadmap — Portfolio
 
-## Now
+## Queue
 
-## Next
-
-## Later
+## Ideas
 
 ## Fixes and chores
 - Deploy day for the form: set `GATEWAY_URL` and the real `TURNSTILE_SITE_KEY` in `js/contact-config.js` (nothing else changes), with alyhenr.github.io as the widget's hostname in Cloudflare and the Gateway's allowed origin. The Gateway must list `Retry-After` in `Access-Control-Expose-Headers` (else a 429 shows its message but the button doesn't wait).
