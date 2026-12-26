@@ -66,7 +66,7 @@ There is no backend of its own, no database, no API keys and no environment vari
 - The frozen-URL checks: the store pages exist, have no script, and every page's nav links `/plugins/`.
 - `estimate`: the calculator's quotes against the agency's rules for the four tiers and every add-on, and Pacotes prontos against `prices.json`.
 - `gateway`: the form's request to the Gateway and its reading of each answer (`js/contact.js`).
-- `directions`: the round-2 design mocks' rules. `design/` is never published.
+- `directions`: the rules of the opening's two directions (`design/directions/`) and of the round-2 mocks (`design/history/round-2/`). `design/` is never published.
 - `published`:
   - It stages the site into `.qa/site` with the deploy's own script and checks that deploy.yml uploads what it staged.
   - It checks the staged folder holds every linked page, asset and frozen URL, and none of our files.

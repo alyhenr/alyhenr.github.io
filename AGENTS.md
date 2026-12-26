@@ -5,7 +5,7 @@ Alysson's site on GitHub Pages, in pt-BR, in the Traço look (DESIGN.md): static
 ## Commands
 - `node .jarvis/qa.mjs`: the full QA (install, syntax, links, tokens, frozen-urls, published, directions, estimate, HTTP checks, Playwright flows in Chromium and WebKit, desktop and phone). Writes `.qa/qa-report.json`.
 - `node .jarvis/qa.mjs syntax links tokens frozen-urls published`: the quick static checks (the project's lint); `published` stages the site into `.qa/site` the way the deploy does and checks it (and that it shows no phone, e-mail or "sênior").
-- `node .jarvis/qa.mjs estimate`: the calculator's unit tests against the agency's quote rules. `gateway`: the contact form's request and answers (`js/contact.js`). `directions`: the round-2 design mocks' rules.
+- `node .jarvis/qa.mjs estimate`: the calculator's unit tests against the agency's quote rules. `gateway`: the contact form's request and answers (`js/contact.js`). `directions`: the design directions' rules (the opening's two and round 2's).
 - `node .jarvis/qa.mjs flows` or `node .jarvis/qa.mjs <flow>` (e.g. `contact`): browser flows only.
 - `node .jarvis/serve.mjs 8000`: the site locally the way Pages serves it (the README's `python3 -m http.server` also works, but has no 404 page).
 - First run on a machine: `npx playwright-core@1.53.2 install chromium webkit`.
@@ -38,5 +38,7 @@ Alysson's site on GitHub Pages, in pt-BR, in the Traço look (DESIGN.md): static
 - The stage drops the scene when its warm frames' median is over 33 ms (`js/stage.js` `timeFrames`; `reason` `slow-frames`); a busy machine's software WebGL can be, so `stage-live` re-mounts with `frameBudgetMs` when the page's own mount fell back for that reason. Any other reason fails it. Don't time the gaps between frames: headless Chromium spaces them 2–135 ms apart on an empty page.
 - `published` doesn't scan the minified bundle for phone numbers (three's constants match).
 - `scene` (QA step) fails when `js/scene/traco-wireframe.js` isn't what `tools/bundle-scene.mjs` makes, or is over 140 KB gzip: rebundle after `npm ci` (three or the package changed).
-- The design mocks' `site.js` and `flow.js` are one file copied into each `design/directions/NN-*/`: change one, copy it to all (the `directions` step fails otherwise). Their shots: `shots.mjs --sections design/directions` for the homes, which deletes the Projetos pages' `-p-` shots, so remake those after it with `node design/tools/shots-projetos.mjs <dirs>`.
+- The new portfolio starts from zero (the owner, 26/12): reuse no code, style or asset of the current site in it. `design/directions/` already follows this.
+- Round 2's `site.js` and `flow.js` are one file copied into each `design/history/round-2/NN-*/` (the `directions` step fails when they differ).
+- The opening's directions pin their frames and move them by the scroll: a test scrolls the page (`scrollBy`), since `scrollIntoView` on a frame does nothing.
 - Commit format: a short subject, a blank line, the why.
