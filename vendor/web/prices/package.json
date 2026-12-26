@@ -1,10 +1,8 @@
 {
-  "name": "@web/prices",
-  "version": "1.0.0",
-  "description": "The web agency's price catalogue (prices.json) and its quote math (quote.mjs): pt-BR labels, whole reais, the launch-price flag.",
+  "name": "prices",
+  "version": "1.1.0",
+  "description": "The web agency's price catalogue (prices.json) and its quote math (quote.mjs). Zero dependencies; quote.mjs loads in Node and in a browser.",
   "type": "module",
   "main": "quote.mjs",
-  "files": ["prices.json", "quote.mjs", "README.md", "CHANGELOG.md"],
-  "license": "UNLICENSED",
-  "private": true
+  "files": ["prices.json", "quote.mjs", "README.md", "CHANGELOG.md"]
 }

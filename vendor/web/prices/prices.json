@@ -28,9 +28,9 @@
     {
       "id": "site-com-recursos",
       "name": "Site com recursos",
-      "description": "Tudo do institucional, mais o que precisa de servidor: agendamento online, formulário que chega no seu e-mail, conteúdo que você mesmo edita.",
+      "description": "Tudo do institucional, mais o que precisa de servidor: agendamento online ou conteúdo que você mesmo edita.",
       "pages": 5,
-      "includes": ["Tudo do Site institucional", "Um recurso com servidor incluído: agendamento online, formulário que chega no seu e-mail ou conteúdo que você mesmo edita"],
+      "includes": ["Tudo do Site institucional", "Um recurso com servidor incluído: agendamento online ou conteúdo que você mesmo edita"],
       "from": 2500,
       "timeline_days": 15,
       "timeline": "cerca de 3 semanas"
@@ -49,7 +49,7 @@
   "addons": [
     { "id": "pagina-extra", "name": "Página extra", "price": 150, "per_unit": true },
     { "id": "galeria-gerenciavel", "name": "Galeria gerenciável", "price": 250 },
-    { "id": "formulario-email", "name": "Formulário com e-mail", "price": 200, "moves_to": "site-com-recursos" },
+    { "id": "formulario-email", "name": "Formulário com e-mail", "price": 200 },
     { "id": "agendamento-online", "name": "Agendamento online", "price": 800, "moves_to": "site-com-recursos" },
     { "id": "blog-conteudo-editavel", "name": "Blog ou conteúdo editável", "price": 500, "moves_to": "site-com-recursos" },
     { "id": "pagamento-pix-cartao", "name": "Pagamento por Pix ou cartão", "price": 1000 },
