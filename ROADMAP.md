@@ -1,6 +1,21 @@
 # Roadmap — Portfolio
 
 ## Queue
+- **New portfolio: two visual directions for the mountain-to-space scene** (agreed) — The owner is rebuilding the portfolio from zero as an immersive page; the scene has to impress as stills before anything is built.
+  Goal: the designer draws the new portfolio's opening in two distinct directions, so the owner picks one before Studio and a build make it. His own words are in docs/IDEAS.md (call of 26/12).
+  The concept, agreed: late afternoon, an open-air workshop on a mountaintop; an inventor (a tinkerer) sits with a notebook, worn hand tools and a small robot beside him, eating an apple. Scrolling makes him lift a drone and the camera climbs with it; the mountain shrinks, night falls, and it reaches space, where each project is a planet that opens the work.
+  In: direction 1, realistic and cinematic; direction 2, illustrated. Each has four key frames, on desktop and phone: the mountain, the drone's climb, space with the project planets, and the menu open.
+  In: the menu, game-like (big, few options, an animated panel over the blurred scene, a Call of Duty feel): Trabalhos, Sobre, Contato e redes; Blog has its place reserved. It is one tap away from the first second.
+  In: a few short pt-BR lines about him, as draft copy, and a note per direction on how it would be made (3D, generated footage moved by the scroll, or a mix), its weight on a phone, and its still version for reduced motion or weak devices.
+  Rules: no top bar and no footer; no technology lists, skills, CV or job-seeker tone; easy to use, with contact quick to reach. The character is original: the adventure mood of Avatar only, none of its characters or designs, and not a likeness made from a photo of the owner. Keep it distinct from Pop Garage's garage and mascot.
+  Projects in the frames: only those already public on today's site, else neutral placeholders. Never name Lightkiln, the clip channels or the social profiles: whether they show is still his decision.
+  Out: building the scene or the site, any change to the live site, the blog tool, free walking of the character. For the later build: packages, prices and the calculator leave only once Pop Garage is live, and the Alvarás pages and privacy policy keep their addresses.
+  Done when:
+  - Two directions are in design/directions in the showcase layout, each with the four key frames on desktop and phone, and the preview opens on his phone.
+  - Each frame is presentable as a still, and the menu and contact are clear without instructions.
+  - Each direction states how it would be made, its phone weight and its fallback.
+  - The report recommends one direction and why, and says plainly what in the frames is a placeholder.
+  - The live site's files are unchanged.
 
 ## Ideas
 
