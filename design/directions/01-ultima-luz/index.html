@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alysson: Última luz</title>
+<meta name="theme-color" content="#0d0f20">
+<link rel="stylesheet" href="style.css">
+<script src="ui.js" defer></script>
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true">
+  <symbol id="i-drone" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+      <g class="rotores"><circle cx="10" cy="10" r="7"/><circle cx="38" cy="10" r="7"/><circle cx="10" cy="38" r="7"/><circle cx="38" cy="38" r="7"/></g>
+      <path d="M10 10l28 28M38 10L10 38"/>
+    </g>
+    <rect x="17" y="17" width="14" height="14" rx="4" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-fechar" viewBox="0 0 48 48"><path d="M11 11l26 26M37 11L11 37" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="M12 4v16M5.5 13.5L12 20l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<button class="botao-menu" type="button" data-menu-open aria-haspopup="dialog">
+  <svg aria-hidden="true"><use href="#i-drone"/></svg>Menu
+</button>
+
+<main>
+
+  <section class="quadro montanha" data-shot="montanha">
+    <div class="cena">
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcset="scene/phone-montanha.webp">
+        <img src="scene/desktop-montanha.webp" alt="Fim de tarde no alto de uma montanha: um inventor sentado num baú come uma maçã de frente para um robozinho. Atrás dele, uma bancada com um drone, um notebook e ferramentas.">
+      </picture>
+      <button class="dica" type="button" data-proximo><span>Role para levantar o&nbsp;drone</span><svg aria-hidden="true"><use href="#i-seta"/></svg></button>
+    </div>
+    <div class="fala">
+      <p class="oi">Oi, eu sou o Alysson.</p>
+      <h1>No momento, eu brinco com software.</h1>
+    </div>
+  </section>
+
+  <section class="quadro subida" data-shot="subida">
+    <div class="cena">
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcset="scene/phone-subida.webp">
+        <img src="scene/desktop-subida.webp" alt="O drone sobe ao anoitecer. Lá embaixo, pequenos, o inventor e o robozinho olham para cima, ao lado da bancada iluminada.">
+      </picture>
+    </div>
+    <div class="fala">
+      <h2>A gente está sempre aprendendo.</h2>
+      <p>Sempre brincando com coisas diferentes.</p>
+    </div>
+  </section>
+
+  <section class="quadro espaco" data-shot="espaco">
+    <div class="cena">
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcset="scene/phone-espaco.webp">
+        <img src="scene/desktop-espaco.webp" alt="O espaço visto acima da Terra, com três planetas acesos e um asteroide apagado.">
+      </picture>
+      <button class="planeta p-jarvis" type="button" data-planeta="jarvis"><span>Jarvis</span></button>
+      <button class="planeta p-alvaras" type="button" data-planeta="alvaras"><span>Alvarás</span></button>
+      <button class="planeta p-lab" type="button" data-planeta="lab"><span>Lab</span></button>
+      <button class="planeta p-embreve" type="button" aria-disabled="true"><span>Em breve</span></button>
+    </div>
+    <div class="fala">
+      <h2>Cada planeta é um trabalho.</h2>
+      <p>Toque em um para entrar.</p>
+    </div>
+  </section>
+
+  <section class="quadro quadro-menu" data-shot="menu">
+    <div class="menu" data-cena="subida">
+      <div class="menu-fundo" aria-hidden="true"></div>
+      <svg class="facho" aria-hidden="true">
+        <defs><linearGradient gradientUnits="userSpaceOnUse"><stop offset="0"/><stop offset="1"/></linearGradient></defs>
+        <polygon/>
+      </svg>
+      <svg class="guia" aria-hidden="true"><use href="#i-drone"/></svg>
+
+      <div class="opcoes" role="tablist" aria-orientation="vertical" aria-label="Menu">
+        <button type="button" role="tab" data-op="trabalhos">Trabalhos</button>
+        <button type="button" role="tab" data-op="sobre">Sobre</button>
+        <button type="button" role="tab" data-op="contato" aria-selected="true">Contato e redes</button>
+        <button type="button" role="tab" data-op="blog" aria-disabled="true">Blog <small>em breve</small></button>
+      </div>
+
+      <div class="painel">
+        <div role="tabpanel" data-painel="trabalhos" hidden>
+          <ul class="trabalhos">
+            <li><button type="button" data-planeta="jarvis"><i class="mini m-jarvis"></i><span><b>Jarvis</b>Uma empresa de engenharia feita de agentes de IA, rodando num Mac mini.</span></button></li>
+            <li><button type="button" data-planeta="alvaras"><i class="mini m-alvaras"></i><span><b>Alvarás</b>Uma extensão de navegador para acompanhar o vencimento dos alvarás de obra.</span></button></li>
+            <li><button type="button" data-planeta="lab"><i class="mini m-lab"></i><span><b>Lab</b>Textos curtos sobre engenharia, um assunto cada.</span></button></li>
+          </ul>
+        </div>
+        <div role="tabpanel" data-painel="sobre" hidden>
+          <div class="retrato"></div>
+          <div class="sobre">
+            <p>Gosto de testar um pouco de tudo: matemática, física, projeto desafiador.</p>
+            <p>Também gosto de ir para o mato e ficar desconectado.</p>
+          </div>
+        </div>
+        <div role="tabpanel" data-painel="contato">
+          <form novalidate autocomplete="off">
+            <label>Nome<input name="nome" type="text"></label>
+            <label>E-mail ou telefone<input name="contato" type="text"></label>
+            <label class="largo">Mensagem<textarea name="mensagem" rows="3"></textarea></label>
+            <button class="acao" type="submit">Enviar mensagem</button>
+            <p class="aviso" role="status"></p>
+          </form>
+          <dl class="redes">
+            <div><dt>Rede 1</dt><dd>a definir</dd></div>
+            <div><dt>Rede 2</dt><dd>a definir</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <p class="teclas" aria-hidden="true">
+        <span><kbd><svg class="cima"><use href="#i-seta"/></svg></kbd><kbd><svg><use href="#i-seta"/></svg></kbd>escolher</span>
+        <span><kbd>Enter</kbd>entrar</span>
+        <span><kbd>Esc</kbd>fechar</span>
+      </p>
+      <button class="botao-menu fechar" type="button" data-fechar><svg aria-hidden="true"><use href="#i-fechar"/></svg>Fechar</button>
+    </div>
+  </section>
+
+</main>
+
+<dialog class="ficha" aria-labelledby="ficha-nome">
+  <h2 id="ficha-nome"></h2>
+  <p class="ficha-texto"></p>
+  <div class="ficha-acoes">
+    <button class="acao" type="button" data-ver>Ver o trabalho</button>
+    <button class="acao clara" type="button" data-fechar>Fechar</button>
+  </div>
+  <p class="aviso" role="status"></p>
+</dialog>
+
+</body>
+</html>

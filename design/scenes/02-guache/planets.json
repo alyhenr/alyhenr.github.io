@@ -1,0 +1,107 @@
+{
+ "_": "Centre (x, y) and radius (r) of each world in the picture. x, r, extent: % of the frame's width; y, label_y, top: % of its height. extent: half-width with houses, flasks or ring (hit area). label_y: where the label can start, centred on label_x. Picture is 1920x1200 / 860x1862: with object-fit cover, map through the same crop.",
+ "desktop": {
+  "jarvis": {
+   "name": "Jarvis",
+   "x": 48.7,
+   "y": 48.6,
+   "r": 13.5,
+   "extent": 17.5,
+   "top": 18.5,
+   "label_x": 49.6,
+   "label_y": 72
+  },
+  "alvaras": {
+   "name": "Alvarás",
+   "x": 82.9,
+   "y": 47.3,
+   "r": 8.4,
+   "extent": 15.5,
+   "top": 23.5,
+   "label_x": 83,
+   "label_y": 66
+  },
+  "lab": {
+   "name": "Lab",
+   "x": 17.2,
+   "y": 56.1,
+   "r": 9.0,
+   "extent": 13,
+   "top": 30,
+   "label_x": 17.2,
+   "label_y": 72.5
+  },
+  "em-breve-1": {
+   "name": "Em breve",
+   "x": 66.5,
+   "y": 83.5,
+   "r": 4.6,
+   "extent": 6.0,
+   "top": 76.1,
+   "label_x": 66.5,
+   "label_y": 92.4
+  },
+  "em-breve-2": {
+   "name": "Em breve",
+   "x": 32.5,
+   "y": 87.5,
+   "r": 3.0,
+   "extent": 3.9,
+   "top": 82.7,
+   "label_x": 32.5,
+   "label_y": 93.8
+  }
+ },
+ "phone": {
+  "jarvis": {
+   "name": "Jarvis",
+   "x": 34.9,
+   "y": 48.3,
+   "r": 23.0,
+   "extent": 30.5,
+   "top": 33.5,
+   "label_x": 35,
+   "label_y": 59.5
+  },
+  "alvaras": {
+   "name": "Alvarás",
+   "x": 65.5,
+   "y": 27.2,
+   "r": 15.9,
+   "extent": 28.5,
+   "top": 13,
+   "label_x": 71,
+   "label_y": 36.3
+  },
+  "lab": {
+   "name": "Lab",
+   "x": 68.5,
+   "y": 72.2,
+   "r": 15.6,
+   "extent": 22,
+   "top": 60.5,
+   "label_x": 68.5,
+   "label_y": 80.5
+  },
+  "em-breve-1": {
+   "name": "Em breve",
+   "x": 20.0,
+   "y": 79.5,
+   "r": 8.5,
+   "extent": 11.1,
+   "top": 75.6,
+   "label_x": 20.0,
+   "label_y": 84.9
+  },
+  "em-breve-2": {
+   "name": "Em breve",
+   "x": 16.0,
+   "y": 28.5,
+   "r": 6.2,
+   "extent": 8.1,
+   "top": 25.6,
+   "label_x": 16.0,
+   "label_y": 32.9
+  }
+ }
+}

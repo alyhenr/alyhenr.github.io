@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D2227">
+<title>Alysson</title>
+<link rel="preload" as="image" href="scene/phone-montanha.webp" media="(max-aspect-ratio: 13/20)">
+<link rel="preload" as="image" href="scene/desktop-montanha.webp" media="not all and (max-aspect-ratio: 13/20)">
+<link rel="stylesheet" href="style.css">
+<script src="ui.js" defer></script>
+</head>
+<body>
+
+<svg width="0" height="0" hidden aria-hidden="true">
+  <!-- a pincelada: cerdas soltas, em três vermelhos da paleta -->
+  <symbol id="pincelada" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M42 7.9Q266 2.8 550 5.8T887 6.0M39 9.1Q279 6.6 577 9.6T930 10.3M22 10.3Q278 10.4 574 13.4T927 12.9M16 17.1Q261 12.8 539 15.8T869 15.6M15 18.3Q290 13.2 600 16.2T967 16.8M15 21.0Q291 17.9 602 20.9T971 22.7M20 24.2Q276 21.9 570 24.9T919 24.0M11 29.4Q267 25.7 551 28.7T889 28.2M11 29.3Q290 25.4 599 28.4T966 31.4M12 32.8Q273 32.3 565 35.3T911 34.8M1 38.2Q292 33.2 604 36.2T974 38.5M11 39.9Q297 37.6 614 40.6T990 38.4M2 44.5Q290 40.5 599 43.5T967 40.7M6 43.5Q297 43.8 614 46.8T990 44.0M15 47.1Q287 46.5 594 49.5T957 46.9M17 51.2Q297 47.3 613 50.3T989 50.5M25 53.7Q277 53.2 572 56.2T923 53.3M10 58.2Q275 52.8 569 55.8T917 59.7M6 61.8Q292 56.9 603 59.9T972 59.7M3 64.0Q296 59.5 611 62.5T986 64.1M11 68.7Q284 63.6 588 66.6T948 67.0M25 68.2Q291 68.5 602 71.5T971 71.1M11 73.8Q290 71.7 599 74.7T966 71.4M31 76.2Q269 72.4 555 75.4T896 74.0M9 77.7Q265 76.7 547 79.7T883 77.8M33 81.0Q274 77.4 565 80.4T912 82.8M17 85.2Q282 83.4 583 86.4T941 85.4M27 86.6Q260 82.8 538 85.8T868 86.9M36 89.5Q283 87.4 584 90.4T942 91.3M33 95.7Q272 93.1 561 96.1T906 94.7" fill="none" stroke="var(--primary)" stroke-width="4.3" stroke-linecap="butt"/><path d="M384 65.7Q476 62.9 569 64.2M459 83.6Q683 80.7 907 84.0M478 48.5Q599 50.5 720 47.3M482 53.8Q696 54.5 910 54.4M596 74.0Q722 74.5 848 75.3M277 80.4Q473 81.7 670 80.6M255 60.2Q418 60.3 581 59.0M646 61.4Q788 62.1 930 61.1M382 69.3Q522 70.5 663 68.0M29 70.5Q195 69.9 361 69.7M328 66.3Q497 67.9 665 65.5M203 9.9Q381 7.9 560 8.9M432 83.3Q573 84.7 714 82.8" fill="none" stroke="var(--primary-deep)" stroke-width="1.7" stroke-linecap="butt"/><path d="M137 63.6Q276 64.6 415 64.8M256 81.2Q419 79.8 583 80.1M546 49.7Q738 50.3 930 51.1M118 31.7Q260 30.1 402 30.8M410 42.9Q559 41.5 709 44.0M300 89.5Q382 86.7 463 90.6M464 12.4Q625 10.9 786 13.3M97 10.6Q240 7.7 383 11.6M100 28.5Q178 28.6 255 28.3M429 60.7Q628 62.4 828 61.2M314 25.3Q413 22.4 511 25.3" fill="none" stroke="var(--primary-lit)" stroke-width="1.5" stroke-linecap="butt"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 6.6c5-.9 11 .5 17-.3M3.2 12.3c6 .5 11.5-.8 17.3-.1M3.8 17.900c4.5-.7 8.7.4 13-.2"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M5 5.400c4.5 4 9 8.7 14 13.400M18.8 5C14.5 9.7 9.8 14 5.2 19"/></symbol>
+  <symbol id="i-sobe" viewBox="0 0 24 24"><path d="M12.2 20.500c-.4-5 .3-10.5-.2-16.200M5.3 11.200C7.6 9 10 6.7 12 4.200c2 2.3 4.3 4.7 6.9 6.7"/></symbol>
+  <symbol id="i-desce" viewBox="0 0 24 24"><path d="M11.8 3.500c.4 5-.3 10.5.2 16.200M18.7 12.800C16.4 15 14 17.3 12 19.800c-2-2.3-4.3-4.7-6.9-6.7"/></symbol>
+</svg>
+
+<main>
+  <section class="quadro dia" data-shot="montanha" aria-labelledby="t-montanha">
+    <div class="cena"><div class="capa">
+      <picture>
+        <source media="(max-aspect-ratio: 13/20)" srcset="scene/phone-montanha.webp">
+        <img src="scene/desktop-montanha.webp" width="1920" height="1200" alt="Fim de tarde no alto de uma montanha: um inventor de cabelo espetado e óculos de aviador come uma maçã, com um laptop surrado no colo. Um robozinho feito à mão espia de perto e um drone espera ao lado.">
+      </picture>
+    </div></div>
+    <div class="fala">
+      <p class="oi">Oi, eu sou o Alysson.</p>
+      <h1 id="t-montanha">No momento, eu&nbsp;brinco com software.</h1>
+    </div>
+    <p class="dica papel"><svg class="i" aria-hidden="true"><use href="#i-sobe"/></svg>Role para levantar o drone</p>
+  </section>
+
+  <section class="quadro noite" data-shot="subida" aria-labelledby="t-subida">
+    <div class="cena"><div class="capa">
+      <picture>
+        <source media="(max-aspect-ratio: 13/20)" srcset="scene/phone-subida.webp">
+        <img src="scene/desktop-subida.webp" width="1920" height="1200" alt="O drone sobe acima das nuvens cor de goiaba, deixando um rastro de tinta. Lá embaixo, pequenos no cume, o inventor e o robô olham para cima. No alto já é noite e aparecem as primeiras estrelas.">
+      </picture>
+    </div></div>
+    <div class="fala">
+      <h2 id="t-subida">A gente está sempre aprendendo.</h2>
+      <p class="resto">Sempre brincando com coisas diferentes.</p>
+    </div>
+  </section>
+
+  <section class="quadro noite espaco" data-shot="espaco" aria-labelledby="t-espaco">
+    <div class="cena"><div class="capa">
+      <picture>
+        <source media="(max-aspect-ratio: 13/20)" srcset="scene/phone-espaco.webp">
+        <img src="scene/desktop-espaco.webp" width="1920" height="1200" alt="No espaço, três planetas pintados e dois ainda no rascunho a lápis. O drone chega voando entre eles.">
+      </picture>
+      <button class="mundo m-lab" type="button" data-mundo="lab"><span class="nome papel">Lab</span></button>
+      <button class="mundo m-jarvis" type="button" data-mundo="jarvis"><span class="nome papel">Jarvis</span></button>
+      <button class="mundo m-alvaras" type="button" data-mundo="alvaras"><span class="nome papel">Alvarás</span></button>
+      <p class="rascunho r-1">Em breve</p>
+      <p class="rascunho r-2">Em breve</p>
+    </div></div>
+    <div class="fala">
+      <h2 id="t-espaco">Cada planeta é&nbsp;um&nbsp;trabalho.</h2>
+      <p class="resto">Toque em um para entrar.</p>
+    </div>
+  </section>
+
+  <section class="quadro noite aberto" data-shot="menu" aria-label="O menu aberto">
+    <div class="cena"><div class="capa">
+      <picture>
+        <source media="(max-aspect-ratio: 13/20)" srcset="scene/phone-montanha.webp">
+        <img src="scene/desktop-montanha.webp" width="1920" height="1200" alt="" loading="lazy">
+      </picture>
+    </div><div class="veu"></div></div>
+
+    <!-- ui.js copia este bloco para dentro do <dialog>: o menu é escrito uma vez só -->
+    <div class="menu" data-menu>
+      <div class="opcoes" role="tablist" aria-orientation="vertical" aria-label="Menu">
+        <button class="opcao" type="button" role="tab" id="o-trabalhos" aria-controls="f-trabalhos" aria-selected="true"><svg class="traco" aria-hidden="true"><use href="#pincelada"/></svg><span>Trabalhos</span></button>
+        <button class="opcao" type="button" role="tab" id="o-sobre" aria-controls="f-sobre" aria-selected="false" tabindex="-1"><svg class="traco" aria-hidden="true"><use href="#pincelada"/></svg><span>Sobre</span></button>
+        <button class="opcao" type="button" role="tab" id="o-contato" aria-controls="f-contato" aria-selected="false" tabindex="-1"><svg class="traco" aria-hidden="true"><use href="#pincelada"/></svg><span>Contato e redes</span></button>
+        <button class="opcao" type="button" role="tab" id="o-blog" aria-disabled="true" aria-selected="false" tabindex="-1"><span>Blog</span><small class="papel">em breve</small></button>
+      </div>
+
+      <div class="folhas">
+        <div class="folha papel f-trabalhos" id="f-trabalhos" role="tabpanel" aria-labelledby="o-trabalhos">
+          <ul class="obras">
+            <li><button type="button" data-ver><img src="scene/mundo-jarvis.webp" width="420" height="420" alt=""><span><b>Jarvis</b>Uma empresa de engenharia feita de agentes de IA, rodando num Mac mini.</span></button></li>
+            <li><button type="button" data-ver><img src="scene/mundo-alvaras.webp" width="420" height="420" alt=""><span><b>Alvarás</b>Uma extensão de navegador para acompanhar o vencimento dos alvarás de obra.</span></button></li>
+            <li><button type="button" data-ver><img src="scene/mundo-lab.webp" width="420" height="420" alt=""><span><b>Lab</b>Textos curtos sobre engenharia, um assunto cada.</span></button></li>
+          </ul>
+          <p class="aviso" role="status"></p>
+        </div>
+        <div class="folha papel f-sobre" id="f-sobre" role="tabpanel" aria-labelledby="o-sobre" hidden>
+          <img src="scene/robo.webp" width="480" height="420" alt="O robô, de perto, com o olho grande de latão">
+          <p>Gosto de testar um monte de coisas diferentes: matemática, física, projeto que desafia.</p>
+          <p>E gosto de ir para o mato e ficar desconectado.</p>
+        </div>
+        <div class="folha papel f-contato" id="f-contato" role="tabpanel" aria-labelledby="o-contato" hidden>
+          <form data-demo novalidate>
+            <label>Nome<input type="text" autocomplete="name"></label>
+            <label>E-mail ou telefone<input type="text"></label>
+            <label class="larga">Mensagem<textarea rows="3"></textarea></label>
+            <button class="enviar papel" type="submit">Enviar mensagem</button>
+            <p class="aviso" role="status"></p>
+          </form>
+          <ul class="redes" aria-label="Redes">
+            <li><b>Rede 1</b> a definir</li>
+            <li><b>Rede 2</b> a definir</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="barra">
+        <button class="botao papel" type="button" data-fechar><svg class="i" aria-hidden="true"><use href="#i-fechar"/></svg>Fechar</button>
+        <p class="teclas"><span><kbd><svg class="i" role="img" aria-label="Seta para cima"><use href="#i-sobe"/></svg></kbd><kbd><svg class="i" role="img" aria-label="Seta para baixo"><use href="#i-desce"/></svg></kbd> escolher</span><span><kbd>Enter</kbd> entrar</span><span><kbd>Esc</kbd> fechar</span></p>
+        <button class="botao papel recado" type="button" data-recado>Enviar mensagem</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="botao papel abrir" type="button" data-menu-open aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg>Menu</button>
+
+<dialog class="tela" id="menu" aria-label="Menu"></dialog>
+
+<dialog class="ficha" id="ficha" aria-labelledby="ficha-nome">
+  <div class="papel miolo">
+    <h2 id="ficha-nome"></h2>
+    <p class="linha"></p>
+    <div class="acoes">
+      <button class="enviar papel" type="button" data-ver>Ver o trabalho</button>
+      <button class="sair" type="button" data-fechar>Fechar</button>
+    </div>
+    <p class="aviso" role="status"></p>
+  </div>
+</dialog>
+
+</body>
+</html>
