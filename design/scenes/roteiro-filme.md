@@ -36,7 +36,7 @@ Each in both cuts, `roteiro-filme/frames/16x9-0N.png` and `4x5-0N.png`, drawn as
 - `02` at 00:09: "PREÇO FECHADO." left, the proposal sheet with the yellow price row right.
 - `03` at 00:15: "METADE AGORA. METADE NA ENTREGA." over the split bar (yellow half, dashed half).
 - `04` at 00:22.5: "O SITE É SEU. TUDO DELE É SEU." with the finished phone; the small signature. Also the reduced-motion still and the end frame.
-The mock's slot shows them as JPEGs (`design/directions/02-roteiro/scene/`).
+The mock's slot shows them as JPEGs (`design/history/round-2/02-roteiro/scene/`).
 
 ## Interactive
 None: it plays. The page controls it.

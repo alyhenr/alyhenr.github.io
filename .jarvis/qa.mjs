@@ -237,12 +237,12 @@ function frozenUrls() {
 }
 
 /**
- * The design directions the owner picks from (design/directions/NN-slug/, never published): each has
+ * Round 2 of the design directions (design/history/round-2, kept as history, never published): each has
  * its home and its Projetos page with the brief's content, the calculator feeding the contact form,
  * no phone number or e-mail anywhere, a scene direction with key frames for every Studio slot, and
  * the same shared scripts. The estimate logic in site.js is tested here too.
  */
-const DIRECTIONS = join(ROOT, 'design/directions');
+const DIRECTIONS = join(ROOT, 'design/history/round-2');
 const REQUIRED_HOME = [
   'O site é seu. Tudo dele é seu.',
   'É uma estimativa. Conte seu objetivo e fechamos o valor juntos.',
@@ -286,11 +286,11 @@ function estimateTests(file) {
   return out;
 }
 
-function directions() {
+function round2() {
   if (!existsSync(DIRECTIONS)) return;
   const out = [];
   const dirs = readdirSync(DIRECTIONS).filter((d) => /^\d\d-[a-z0-9-]+$/.test(d) && statSync(join(DIRECTIONS, d)).isDirectory());
-  if (dirs.length !== 3) out.push(`design/directions should hold the round's 3 directions, found ${dirs.length}`);
+  if (dirs.length !== 3) out.push(`design/history/round-2 should hold the round's 3 directions, found ${dirs.length}`);
   const shared = {};
   for (const d of dirs) {
     const at = (f) => join(DIRECTIONS, d, f);
@@ -325,6 +325,46 @@ function directions() {
   }
   if (dirs.length && existsSync(join(DIRECTIONS, dirs[0], 'site.js'))) out.push(...estimateTests(join(DIRECTIONS, dirs[0], 'site.js')));
   return out.length ? out.join('\n') : undefined;
+}
+
+/**
+ * The directions the owner picks from now (design/directions/NN-slug/: the mountain-to-space opening):
+ * two, each with the four key frames as data-shot sections shot on desktop and phone, the menu's
+ * options, no top bar, footer or contact outside the form, no name the owner hasn't cleared, and a
+ * pitch that says how it would be made, its phone weight and its fallback.
+ */
+const NOW = join(ROOT, 'design/directions');
+const FRAMES = ['montanha', 'subida', 'espaco', 'menu'];
+const NOT_CLEARED = /github|instagram|tiktok|youtube|linkedin/i;
+function openingDirections() {
+  if (!existsSync(NOW)) return;
+  const out = [];
+  const dirs = readdirSync(NOW).filter((d) => /^\d\d-[a-z0-9-]+$/.test(d));
+  if (dirs.length !== 2) out.push(`design/directions should hold 2 directions, found ${dirs.length}`);
+  for (const d of dirs) {
+    const at = (f) => join(NOW, d, f);
+    const missing = ['index.html', 'style.css', 'pitch.md'].filter((f) => !existsSync(at(f)));
+    if (missing.length) { out.push(`${d}: no ${missing.join(', ')}`); continue; }
+    const html = readFileSync(at('index.html'), 'utf8');
+    const pitch = readFileSync(at('pitch.md'), 'utf8');
+    const shots = [...html.matchAll(/data-shot="([^"]+)"/g)].map((m) => m[1]);
+    if (shots.join() !== FRAMES.join()) out.push(`${d}: its data-shot sections are ${shots.join(', ')}, not ${FRAMES.join(', ')}`);
+    for (const size of ['desktop', 'phone']) for (const [i, f] of FRAMES.entries()) {
+      if (!existsSync(at(`shots/${size}-0${i + 1}-${f}.jpg`))) out.push(`${d}: no ${size} shot of ${f}`);
+    }
+    for (const s of ['Trabalhos', 'Sobre', 'Contato e redes', 'Blog']) if (!text(html).includes(s)) out.push(`${d}: the menu misses "${s}"`);
+    if (/<(header|footer)\b/i.test(html)) out.push(`${d}: has a header or a footer`);
+    for (const [f, src] of [['index.html', html], ['pitch.md', pitch]]) {
+      const hit = src.match(CONTACT) || src.match(NOT_ON_SITE) || src.match(NOT_CLEARED) || src.match(/s[êe]nior|curr[íi]culo/i);
+      if (hit) out.push(`${d}/${f}: shows "${hit[0]}"`);
+    }
+    for (const h of ['## Como seria feita', '## Peso no celular', '## Versão parada', '## O que é provisório']) if (!pitch.includes(h)) out.push(`${d}/pitch.md: no "${h}"`);
+  }
+  return out.length ? out.join('\n') : undefined;
+}
+
+function directions() {
+  return [round2(), openingDirections()].filter(Boolean).join('\n') || undefined;
 }
 
 /**

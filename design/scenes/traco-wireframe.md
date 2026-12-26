@@ -33,7 +33,7 @@ Desktop 1440 × 900 and phone 390 × 844, the step text drawn where the page put
 - `traco-wireframe/frames/02.png` (`phone-02.png`): beat 2, the page's flat plan on the grid with amber dimension marks; text "Proposta".
 - `traco-wireframe/frames/03.png` (`phone-03.png`): beat 3, half extruded in amber, half dashed, the middle line; text "Sinal de 50%".
 - `traco-wireframe/frames/04.png` (`phone-04.png`): beat 4, the finished site inside the phone outline, the amber underline; text "Entrega".
-`frames/plates/` holds the same four frames without type: they are what the mock's stage shows (`design/directions/01-traco/scene/`). The frames are drawn by `traco-wireframe/draw.js` (a tiny projection over SVG lines), storyboard only.
+`frames/plates/` holds the same four frames without type: they are what the mock's stage shows (`design/history/round-2/01-traco/scene/`). The frames are drawn by `traco-wireframe/draw.js` (a tiny projection over SVG lines), storyboard only.
 
 ## Interactive
 None besides the scroll: it plays from `progress`.

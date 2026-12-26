@@ -30,5 +30,15 @@
       },
       "credentials": []
     }
+  ],
+  "heavy_tools": [
+    {
+      "name": "blender",
+      "version": "5.3.1",
+      "source": "https://download.blender.org/release/Blender5.3/blender-5.3.1-macos-arm64.dmg",
+      "sha256": "06033f8b57a87dc29cd93ad0046cb9b8aabfdcc7f03414bf31d652670da7288f",
+      "size": 359925342,
+      "licence": "GPL-2.0-or-later"
+    }
   ]
 }
