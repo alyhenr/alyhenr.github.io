@@ -1,7 +1,7 @@
 # Roadmap — Portfolio
 
 ## Queue
-- **New portfolio: two visual directions for the mountain-to-space scene** (agreed) — The owner is rebuilding the portfolio from zero as an immersive page; the scene has to impress as stills before anything is built.
+- **New portfolio: two visual directions for the mountain-to-space scene** (building) — The owner is rebuilding the portfolio from zero as an immersive page; the scene has to impress as stills before anything is built.
   Goal: the designer draws the new portfolio's opening in two distinct directions, so the owner picks one before Studio and a build make it. His own words are in docs/IDEAS.md (call of 26/12).
   The concept, agreed: late afternoon, an open-air workshop on a mountaintop; an inventor (a tinkerer) sits with a notebook, worn hand tools and a small robot beside him, eating an apple. Scrolling makes him lift a drone and the camera climbs with it; the mountain shrinks, night falls, and it reaches space, where each project is a planet that opens the work.
   In: direction 1, realistic and cinematic; direction 2, illustrated. Each has four key frames, on desktop and phone: the mountain, the drone's climb, space with the project planets, and the menu open.
