@@ -8,7 +8,7 @@ Uma aventura pintada à mão. O portfólio abre como a primeira página de um li
 Uma mistura: quadros renderizados com antecedência e movidos pela rolagem, mais uma página comum por cima.
 
 - **A cena (Studio).** O inventor, o robô, o drone e os planetas já existem em 3D, e um programa nosso transforma o 3D em pintura. O Studio anima esse 3D: ele se levanta, solta o drone, e a câmera sobe até o espaço. Sai uma sequência pintada, uma para o computador e outra para o celular, que avança e volta com a rolagem.
-- **O maior risco.** As pinceladas não podem tremer de um quadro para o outro. O plano é prender a tinta aos objetos e pintar a 12 desenhos por segundo, como animação feita à mão. Isso precisa de um teste curto do Studio antes de fechar o resto.
+- **O maior risco.** As pinceladas não podem tremer de um quadro para o outro. O plano é prender a tinta aos objetos e pintar a 12 desenhos por segundo, como animação feita à mão. O primeiro passo é um teste curto do Studio, pedido em 27/12; o resto espera o seu ok nele.
 - **Por que não 3D ao vivo.** Dá para fazer no navegador, mas a pincelada perderia qualidade e pesaria mais no celular. Só os planetas poderiam ganhar um giro ao vivo depois.
 - **A página.** Textos, menu, planetas clicáveis e formulário são HTML, CSS e pouco JavaScript. Continuam nítidos e acessíveis.
 
@@ -28,7 +28,7 @@ São exatamente estes quatro quadros, com os mesmos textos, planetas e menu. Ela
 
 ## O que é provisório
 - **Textos:** todos são rascunho, menos "No momento, eu brinco com software."
-- **Personagem:** é original e não tenta parecer com você. Cabelo, bigode e roupa podem mudar.
+- **Personagem:** é original e não tenta parecer com você. Fica como está, com bigode e tudo (sua escolha de 27/12).
 - **Planetas:** Jarvis, Alvarás e Lab são os trabalhos já públicos. Os dois a lápis, "Em breve", só guardam lugar, e "Ver o trabalho" ainda não abre nada.
 - **Redes:** "Rede 1" e "Rede 2" esperam a sua decisão.
 - **Blog:** o lugar está reservado, sem página.

@@ -10,6 +10,7 @@
   Rules: no top bar and no footer; no technology lists, skills, CV or job-seeker tone; easy to use, with contact quick to reach. The character is original: the adventure mood of Avatar only, none of its characters or designs, and not a likeness made from a photo of the owner. Keep it distinct from Pop Garage's garage and mascot.
   Projects in the frames: only those already public on today's site, else neutral placeholders. Never name Lightkiln, the clip channels or the social profiles: whether they show is still his decision.
   Out: building the scene or the site, any change to the live site, the blog tool, free walking of the character. For the later build: packages, prices and the calculator leave only once Pop Garage is live, and the Alvarás pages and privacy policy keep their addresses.
+  Chosen (the owner, call of 27/12): Guache (`02-guache`), with the inventor as he is, moustache included; Última luz is not. First comes a short Studio motion test (`design/scenes/02-guache.md`, asked of Studio 27/12); the scene and the site wait for his ok on it.
   Done when:
   - Two directions are in design/directions in the showcase layout, each with the four key frames on desktop and phone, and the preview opens on his phone.
   - Each frame is presentable as a still, and the menu and contact are clear without instructions.
