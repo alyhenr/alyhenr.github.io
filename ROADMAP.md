@@ -18,7 +18,7 @@
   - The measured weight on a phone is in the report, beside the 4 to 7 MB estimate.
   - The old public links (extensions and policies) still answer.
   - He has a preview link, and nothing has been published.
-- **Connect the new portfolio's contact form to the Gateway** (agreed) — He asked it on a call (2026-12-28): "connect the gateway [...] so that if someone messages anything we can see it in our inbox".
+- **Connect the new portfolio's contact form to the Gateway** (agreed, direct) — He asked it on a call (2026-12-28): "connect the gateway [...] so that if someone messages anything we can see it in our inbox".
   Goal: a message sent on the live portfolio reaches Jarvis's inbox.
   In:
   - js/contact-config.js: GATEWAY_URL = https://gateway.alyssonhra99.workers.dev and the real TURNSTILE_SITE_KEY, 0x4AAAAAAG7KDRq7of7MTPdF (public, from ROADMAP's deploy-day chore). The Gateway is live on Cloudflare since 22/12 and lists https://alyhenr.github.io as an allowed origin.
