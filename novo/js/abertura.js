@@ -36,7 +36,6 @@ export function ligarAbertura() {
       q.style.setProperty('--r', r.toFixed(4));
       q.style.setProperty('--s', s.toFixed(4));
       q.style.setProperty('--t', t.toFixed(3));
-      q.classList.toggle('inteiro', r === 1);
       q.classList.toggle('visto', r > 0 && s < 1);
       q.classList.toggle('ativo', i === ativo);
     });
@@ -76,7 +75,10 @@ export function ligarAbertura() {
 
   // Tabbing to something in a still that isn't up brings the page to it.
   quadros.forEach((q, i) => q.addEventListener('focusin', () => {
-    if (vivo() && !q.classList.contains('ativo')) irPara(REPOUSO[i], false);
+    if (!vivo() || q.classList.contains('ativo')) return;
+    irPara(REPOUSO[i], false);
+    // Safari scrolls the focused link into view on its own, just after this event: ours goes last
+    requestAnimationFrame(() => irPara(REPOUSO[i], false));
   }));
   calmo.addEventListener('change', () => {
     const p = progresso();

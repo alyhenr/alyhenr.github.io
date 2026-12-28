@@ -39,6 +39,19 @@ export const flow = {
     await page.keyboard.press('Escape');
     await menu.waitFor({ state: 'hidden' });
 
+    step('scrolling right after closing the menu stays where it went');
+    const altura = await page.evaluate(async () => {
+      const fim = document.querySelector('[data-abertura]').offsetHeight - innerHeight;
+      document.querySelector('.abrir').click();
+      await new Promise((r) => setTimeout(r, 60));
+      document.querySelector('#menu').close();
+      scrollTo({ top: fim, behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 250));
+      return scrollY / fim;
+    });
+    expect(altura > .99, `closing the menu threw the page back to ${altura}`);
+    await subirAte(page, 0);
+
     step('tabbing to a planet brings space up');
     await page.locator('.m-lab').focus();
     await page.waitForFunction(() => document.querySelector('.quadro.ativo')?.dataset.quadro === 'espaco');

@@ -15,7 +15,11 @@ export function ligarTelas() {
   function abrir(d) {
     if (d.open) return;
     mostrar(d);
+    // The page never leaves its place behind a dialog. Without this, stepping back restores the old
+    // scroll a moment later, under a visitor who has already moved on.
+    history.scrollRestoration = 'manual';
     history.pushState({ telas: [...pilha(), d.id] }, '');
+    history.scrollRestoration = 'manual';
   }
   for (const d of dialogos) {
     d.addEventListener('close', () => { if (pilha().includes(d.id)) history.back(); });
@@ -28,6 +32,9 @@ export function ligarTelas() {
     for (const id of abertas) { const d = document.getElementById(id); if (d) mostrar(d); }
   });
   if (pilha().length) history.replaceState(null, '');
+  // On the way out it goes back to normal, so a reload, or Back from an extension's page, keeps its
+  // place. (Not in popstate: WebKit restores the scroll just after it.)
+  addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
 
   /* ---- the menu's options ---- */
   function escolher(aba, focar) {

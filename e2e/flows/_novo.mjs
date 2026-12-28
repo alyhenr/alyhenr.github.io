@@ -1,11 +1,15 @@
 // Helpers for the new portfolio's flows (novo/, served under /_novo/ by the QA).
 export const quieto = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-/** Scrolls the climb to a progress, the way a visitor's scroll does. */
+/** Scrolls the climb to a progress over 40 frames, the way a visitor's scroll does. */
 export async function subirAte(page, p) {
-  await page.evaluate((p) => {
+  await page.evaluate(async (p) => {
     const a = document.querySelector('[data-abertura]');
-    scrollTo({ top: p * (a.offsetHeight - innerHeight), behavior: 'instant' });
+    const de = scrollY, ate = p * (a.offsetHeight - innerHeight);
+    for (let i = 1; i <= 40; i++) {
+      scrollTo({ top: de + (ate - de) * (i / 40), behavior: 'instant' });
+      await new Promise((r) => requestAnimationFrame(r));
+    }
   }, p);
   await quieto(page);
 }

@@ -35,6 +35,8 @@ img { display: block; }
 .opcao { position: relative; isolation: isolate; display: block; width: max-content; max-width: 100%; font: 900 min(8.4vw, 14.4svh)/1 var(--display); letter-spacing: -.01em; white-space: nowrap; text-decoration: none; text-align: left; color: var(--text-night); padding: .02em .2em .1em 0; transition: padding .4s var(--out); }
 .opcao:hover { color: var(--accent); }
 .opcao.escolhida { color: var(--onPrimary); padding-left: .26em; padding-right: .42em; }
+/* the brush stroke says which one; the underline says the keyboard is on it */
+.opcao:focus-visible { outline: none; text-decoration: underline; text-decoration-thickness: .045em; text-underline-offset: .1em; }
 .traco { position: absolute; z-index: -1; left: -.12em; top: -.01em; width: calc(100% + .12em); height: 1.12em; transform: rotate(-1deg); visibility: hidden; }
 .escolhida > .traco { visibility: visible; animation: pinta .5s var(--out); }
 @keyframes pinta { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
@@ -54,19 +56,18 @@ kbd .i { width: 16px; height: 16px; margin: 0 -4px; }
 @keyframes cobre { from { mask-position: 0 100%; } to { mask-position: 0 0; } }
 
 /* ---------- the language screen ---------- */
-.idiomas { position: relative; min-height: 100svh; overflow: hidden; display: grid; align-content: center; gap: 1.5svh; padding: 8svh var(--edge); }
+.idiomas { position: relative; isolation: isolate; min-height: 100svh; overflow: hidden; display: grid; align-content: center; gap: 1.5svh; padding: 8svh var(--edge); }
 /* 48 pixels of the mountain: enough to promise something, not enough to tell */
 .espera { position: absolute; inset: -12%; z-index: -2; width: 124%; height: 124%; object-fit: cover; filter: blur(26px); animation: respira 9s ease-in-out infinite alternate; }
 @keyframes respira { from { transform: scale(1); } to { transform: scale(1.09) translateY(-2%); } }
 .idiomas::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--veil-a), var(--veil-b)); }
-.idiomas .opcao { font-size: min(15.5vw, 21svh); outline: none; }
-.idiomas .opcao:focus-visible { text-decoration: underline; text-decoration-thickness: .045em; text-underline-offset: .1em; }
+.idiomas .opcao { font-size: min(15.5vw, 21svh); }
 .idiomas .teclas { position: absolute; left: var(--edge); bottom: var(--floor); }
 
 /* ---------- the opening ---------- */
 /* by default (no script, less motion, data saving, a weak phone) three still pages, one under the other */
 .quadro { position: relative; height: 100vh; height: 100svh; container-type: size; }
-.cena { position: absolute; inset: 0; overflow: hidden; }
+.cena { position: absolute; inset: 0; overflow: hidden; overflow: clip; } /* clip: focus can't scroll it */
 /* the picture's box covers the frame and holds the planets, so both follow the same crop */
 .capa {
   --ratio: 1.6; container-type: size; position: absolute; left: 50%; top: 50%; translate: -50% -50%;
@@ -76,17 +77,21 @@ kbd .i { width: 16px; height: 16px; margin: 0 -4px; }
 
 /* moving: one sticky stage, the next picture painted over the last as the page scrolls (abertura.js) */
 .vivo .abertura { height: 480vh; height: 480svh; }
-.vivo .palco { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.vivo .palco { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; overflow: clip; }
 .vivo .quadro { position: absolute; inset: 0; height: auto; pointer-events: none; }
 .vivo .quadro.ativo { pointer-events: auto; }
 .vivo .quadro + .quadro { --t: 0; }
-.vivo .quadro + .quadro .cena { mask: url('../img/borda.svg') 0 calc((1 - var(--r, 0)) * 100%) / 100% 220% no-repeat; }
-.vivo .quadro.inteiro .cena { mask: none; }
+/* The painted edge: a still mask on a box that slides down while the picture inside slides back up
+   by the same amount. Only transforms change, so a phone never repaints while it scrolls.
+   (borda.svg is opaque down to 103% of the frame and gone by 110%.) */
+.vivo .cena, .vivo .capa { will-change: transform; }
+.vivo .quadro + .quadro .cena { bottom: auto; height: 110cqh; mask: url('../img/borda.svg') 0 0 / 100% 200% no-repeat; transform: translateY(calc((1 - var(--r, 0)) * -110cqh)); }
 .vivo .capa { transform: translateY(calc((1 - var(--r, 1)) * -7% + var(--s, 0) * 9%)) scale(calc(1 + (1 - var(--r, 1)) * .2 + var(--s, 0) * .2)); }
+.vivo .quadro + .quadro .capa { top: 50cqh; transform: translateY(calc((1 - var(--r, 0)) * (110cqh - 7%) + var(--s, 0) * 9%)) scale(calc(1 + (1 - var(--r, 0)) * .2 + var(--s, 0) * .2)); }
 .sequencia { position: absolute; inset: 0; }
 html:not(.com-sequencia) .sequencia { visibility: hidden; }
-.com-sequencia .quadro .cena { mask: none !important; }
-.com-sequencia .capa { transform: none; }
+.com-sequencia .quadro .cena { mask: none !important; transform: none !important; }
+.com-sequencia .quadro .capa { transform: none !important; }
 .com-sequencia .capa picture { visibility: hidden; }
 .com-sequencia .mundo { opacity: var(--t, 1); }
 
@@ -193,13 +198,13 @@ a.sair { display: inline-flex; align-items: center; }
 
 /* without a script the menu and the works are simply the rest of the page */
 .sem-js :is(.abrir, .escrever, .opcoes, .barra, [data-fechar]) { display: none; }
-.sem-js dialog { display: block; position: static; width: auto; height: auto; max-height: none; padding: 24px var(--edge); }
+.sem-js dialog { display: block; position: static; width: auto; height: auto; max-height: none; overflow: visible; padding: 24px var(--edge); }
 .sem-js .menu { display: block; padding: 0; }
 .sem-js .folha { max-width: 640px; margin: 0 auto 28px; }
 .sem-js .ficha { max-width: 640px; }
 
 /* ---------- reading pages: extensions, policies, not found ---------- */
-.leitura { min-height: 100svh; padding: 26px var(--edge) 60px; background: var(--background) url('../img/espera.webp') center / cover fixed; background-blend-mode: soft-light; }
+.leitura { min-height: 100svh; padding: 26px var(--edge) 60px; }
 .leitura > * { max-width: 860px; margin-inline: auto; }
 .volta { display: block; }
 .pagina { margin-top: 26px; padding: 46px 52px 52px; overflow-wrap: anywhere; }
@@ -281,7 +286,56 @@ a.sair { display: inline-flex; align-items: center; }
   .miolo > img { width: 112px; }
   .miolo h2 { font-size: 46px; }
   .pagina { padding: 32px 22px 36px; }
-  .leitura { padding-top: 16px; background-attachment: scroll; }
+  .leitura { padding-top: 16px; }
+}
+
+/* a short phone crops the bottom of space: Lab's name moves up, clear of the buttons */
+@media (min-aspect-ratio: 1/2) and (max-aspect-ratio: 13/20) {
+  .m-lab { --l: 73; }
+}
+
+/* ---------- a tablet standing up: the wide painting, cropped at the sides ---------- */
+@media (min-aspect-ratio: 13/20) and (max-aspect-ratio: 6/5) {
+  /* the outer planets are partly out of the frame: their names hold on to its edges */
+  .m-lab, .m-alvaras { width: 170px; }
+  .m-lab { left: calc(50cqw - 50vw + 8px); }
+  .m-alvaras { left: calc(50cqw + 50vw - 178px); }
+  :is(.m-lab, .m-alvaras) .nome { left: 50%; }
+  .fala h1 { font-size: 9vw; }
+  .subida h2, .espaco .fala h2 { font-size: 7.4vw; }
+  .oi { font-size: 4vw; }
+  .resto { font-size: 3vw; }
+}
+@media (min-aspect-ratio: 13/20) and (max-aspect-ratio: 1/1) {
+  .menu { display: flex; flex-direction: column; }
+  .opcoes { align-self: stretch; }
+  .opcao { font-size: min(13vw, 7.4svh); }
+  .folhas { align-self: center; width: min(620px, 100%); }
+  .f-sobre { font-size: min(3.4vw, 2.6svh); }
+  .f-sobre img { width: 44%; }
+  .barra { margin-top: auto; }
+}
+
+/* ---------- a phone lying down ---------- */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  :root { --floor: max(14px, env(safe-area-inset-bottom)); }
+  .botao { min-height: 46px; font-size: 22px; padding: 0 16px 2px; }
+  .dica { font-size: 16px; padding: 10px 16px 10px 12px; }
+  .nome { font-size: 22px; padding: 5px 13px 7px; }
+  .m-lab { --l: 64; }
+  .resto { font-size: 15px; }
+  .menu { padding-top: 14px; }
+  .opcoes, .folhas { align-self: start; }
+  .folhas { padding-bottom: 8px; }
+  .folha { padding: 20px 22px; }
+  .obras a { font-size: 16px; line-height: 1.2; gap: 14px; }
+  .obras b { font-size: 28px; }
+  .f-sobre { font-size: 18px; }
+  .f-sobre img { width: 40%; }
+  label, input, textarea { font-size: 16px; }
+  .miolo { padding: 20px 24px; }
+  .miolo > img { width: 104px; }
+  .miolo h2 { font-size: 42px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

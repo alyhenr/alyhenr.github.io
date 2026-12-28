@@ -6,7 +6,8 @@ const [pt, en] = opcoes;
 const escolher = (a) => { for (const o of opcoes) o.classList.toggle('escolhida', o === a); };
 for (const [i, a] of opcoes.entries()) {
   a.addEventListener('focus', () => escolher(a));
-  a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') a.focus(); });
+  // moved, not just resting there when the page came up
+  a.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && document.activeElement !== a) a.focus(); });
   a.addEventListener('pointerdown', () => escolher(a));
   a.addEventListener('keydown', (e) => {
     const passo = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
