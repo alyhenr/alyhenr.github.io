@@ -9,3 +9,7 @@ node_modules/
 # Jarvis's runtime files
 .qa/
 _site/
+# The new portfolio, staged for a preview (.github/stage-site.mjs _novo --novo)
+_novo/
+# Core's attachments, taken from the hub
+work/

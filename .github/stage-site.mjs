@@ -3,7 +3,9 @@
  * Stages the site's own files into one folder, the one the deploy uploads to GitHub Pages.
  * Everything else in the repo (our docs, roadmap, QA, .jarvis/, package.json) stays out.
  *
- *   node .github/stage-site.mjs <out-dir>
+ *   node .github/stage-site.mjs <out-dir>          the live site
+ *   node .github/stage-site.mjs <out-dir> --novo   the new portfolio (novo/), for the QA and previews;
+ *                                                  the deploy uses it only on the owner's word
  *
  * The site is every .html page at the repo root plus the folders in SITE_DIRS and the vendored
  * files in SITE_FILES (what the pages load from vendor/), copied at the same paths (the
@@ -44,11 +46,24 @@ export function stage(out, root = REPO) {
   return paths;
 }
 
+/**
+ * Copies the new portfolio (novo/, whole) into `out` (emptied first), as it would be at the root of
+ * the domain. The form's one config file is shared with the live site: js/contact-config.js.
+ */
+export function stageNovo(out, root = REPO) {
+  const target = resolve(out);
+  if (target === resolve(root) || target === resolve(root, 'novo')) throw new Error('stage-site: bad output folder');
+  rmSync(target, { recursive: true, force: true });
+  cpSync(join(root, 'novo'), target, { recursive: true, filter: (src) => !basename(src).startsWith('.') });
+  cpSync(join(root, 'js/contact-config.js'), join(target, 'js/contact-config.js'));
+  return readdirSync(target).sort();
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const out = process.argv[2];
   if (!out) {
-    console.error('usage: node .github/stage-site.mjs <out-dir>');
+    console.error('usage: node .github/stage-site.mjs <out-dir> [--novo]');
     process.exit(2);
   }
-  console.log(`staged into ${out}: ${stage(out).join(' ')}`);
+  console.log(`staged into ${out}: ${(process.argv.includes('--novo') ? stageNovo(out) : stage(out)).join(' ')}`);
 }

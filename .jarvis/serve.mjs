@@ -2,10 +2,12 @@
 /**
  * A local stand-in for GitHub Pages. Zero dependencies.
  *
- *   node .jarvis/serve.mjs [port] [root]     (PORT env also works; default 8000)
+ *   node .jarvis/serve.mjs [port] [root] [novo]     (PORT env also works; default 8000)
  *
  * `root` defaults to the repo root (handy while editing); the QA passes the staged folder
  * (.qa/site, made by .github/stage-site.mjs), so its flows see exactly what the deploy publishes.
+ *
+ * `novo`: the new portfolio's staged folder, also served under /_novo/ for its flows (never live).
  *
  * What it mimics from Pages:
  *   /dir/          → /dir/index.html
@@ -20,6 +22,7 @@ import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = process.argv[3] ? resolve(process.argv[3]) : join(dirname(fileURLToPath(import.meta.url)), '..');
+const NOVO = process.argv[4] ? resolve(process.argv[4]) : null;
 const PORT = Number(process.argv[2] || process.env.PORT || 8000);
 
 const TYPES = {
@@ -44,16 +47,20 @@ const isFile = (p) => existsSync(p) && statSync(p).isFile();
 const hidden = (rel) => rel.split('/').some((s) => s.startsWith('.') || s === 'node_modules');
 
 /** The file a request path maps to: { file, status } or { redirect }. */
-export function resolvePath(urlPath) {
+export function resolvePath(urlPath, root = ROOT) {
+  if (NOVO && root === ROOT && urlPath.startsWith('/_novo/')) {
+    const hit = resolvePath(urlPath.slice('/_novo'.length), NOVO);
+    return hit.redirect ? { redirect: '/_novo' + hit.redirect } : hit;
+  }
   let rel;
   try {
     rel = decodeURIComponent(urlPath.split('?')[0].split('#')[0]);
   } catch {
     rel = '/';
   }
-  const abs = normalize(join(ROOT, rel));
-  const notFound = { file: join(ROOT, '404.html'), status: 404 };
-  if (abs !== ROOT && !abs.startsWith(ROOT + sep)) return notFound;
+  const abs = normalize(join(root, rel));
+  const notFound = { file: join(root, '404.html'), status: 404 };
+  if (abs !== root && !abs.startsWith(root + sep)) return notFound;
   if (hidden(rel.replace(/^\/+/, ''))) return notFound;
   if (rel.endsWith('/')) return isFile(join(abs, 'index.html')) ? { file: join(abs, 'index.html'), status: 200 } : notFound;
   if (isFile(abs)) return { file: abs, status: 200 };

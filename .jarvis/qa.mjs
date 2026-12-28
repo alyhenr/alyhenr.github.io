@@ -28,6 +28,8 @@
  *   gateway      the contact form's request to the Gateway and its reading of each answer (js/contact.js)
  *   scene        js/scene/traco-wireframe.js is what tools/bundle-scene.mjs makes from Studio's
  *                package and three (pinned), and within the scene's 140 KB gzip budget
+ *   novo         the new portfolio (novo/): staged into .qa/novo, its links, colours, frozen URLs, policy
+ *                text, twin languages, timing, Gateway contract and first-load weight
  * There is no lint, typecheck, build or unit test in this codebase: those steps don't exist here.
  * Nothing runs against a live service: the contact flows abort every request off the local server,
  * and contact-send answers for the Gateway and Turnstile itself (mocks, in the flow).
@@ -37,16 +39,19 @@ import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { gzipSync } from 'node:zlib';
 import { webQa } from './web/kit.mjs';
-import { stage, SITE_FILES } from '../.github/stage-site.mjs';
+import { stage, stageNovo, SITE_FILES } from '../.github/stage-site.mjs';
 import { OUT as SCENE_BUNDLE, check as sceneCheck } from '../tools/bundle-scene.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP_DIRS = new Set(['.git', '.github', '.jarvis', '.qa', 'node_modules', 'e2e', 'docs']);
-/** The site's pages under the repo root (design/ holds mockups, never published). */
-const sitePages = (root = ROOT) => pages(root).filter((p) => !rel(p, root).startsWith('design/'));
+const SKIP_DIRS = new Set(['.git', '.github', '.jarvis', '.qa', 'node_modules', 'e2e', 'docs', '_novo', '_site', 'work']);
+/** The site's pages under the repo root (design/ holds mockups, novo/ the next site: neither is published). */
+const sitePages = (root = ROOT) => pages(root).filter((p) => !/^(design|novo)\//.test(rel(p, root)));
 /** Where the `published` step stages the site, and what the flows are served from. */
 const SITE = join(ROOT, '.qa/site');
+/** Where the `novo` step stages the new portfolio; its flows see it under /_novo/. */
+const NOVO = join(ROOT, '.qa/novo');
 
 /** The store-submitted URLs: moving or deleting these fails every future store review. */
 const FROZEN = ['plugins/index.html', 'plugins/alvaras/index.html', 'plugins/alvaras/privacidade/index.html'];
@@ -91,6 +96,7 @@ function syntax() {
 function brokenLinks(root = ROOT) {
   const broken = [];
   for (const page of pages(root)) {
+    if (root === ROOT && rel(page).startsWith('novo/')) continue; // staged and checked by the `novo` step
     for (const u of attrs(readFileSync(page, 'utf8'))) {
       if (isLocal(u) && !resolves(u, dirname(page), root)) broken.push(`${rel(page, root)} → ${u}`);
     }
@@ -117,7 +123,7 @@ function links() {
 /** Ours, never the site's: none of it may reach the published folder. */
 const NOT_PUBLISHED = new Set([
   'PRODUCT.md', 'ROADMAP.md', 'AGENTS.md', 'ARCHITECTURE.md', 'DESIGN.md', 'README.md', 'CLAUDE.md',
-  'docs', 'e2e', 'design', '.jarvis', '.qa', '.github', '.git', 'node_modules',
+  'docs', 'e2e', 'design', 'novo', '.jarvis', '.qa', '.github', '.git', 'node_modules',
   'package.json', 'package-lock.json', 'jarvis.json',
 ]);
 
@@ -146,6 +152,8 @@ function published() {
     out.push(`deploy.yml stages into ${staged} but uploads ${uploaded}: the live site would not be the staged folder`);
   }
   if (uploaded && ['.', './'].includes(uploaded)) out.push('deploy.yml uploads the repo root: our docs, roadmap and QA would go public');
+
+  if (/stage-site\.mjs[^\n]*--novo/.test(workflow)) out.push('deploy.yml publishes the new portfolio: that waits for the owner\'s word (then this check goes)');
 
   stage(SITE, ROOT);
   const files = walkAll(SITE).map((f) => rel(f, SITE));
@@ -502,6 +510,97 @@ async function gateway() {
   return out.length ? out.join('\n') : undefined;
 }
 
+/**
+ * The new portfolio (novo/, never published yet), staged as it would be at the domain's root.
+ */
+async function novo() {
+  const out = [];
+  const eq = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) out.push(`${what}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); };
+  stageNovo(NOVO, ROOT);
+  const read = (f) => readFileSync(join(NOVO, f), 'utf8');
+  const files = walkAll(NOVO).map((f) => rel(f, NOVO));
+
+  // Everything the pages, styles and scripts name is there (srcset and url() too).
+  out.push(...brokenLinks(NOVO).map((b) => `points at nothing: ${b}`));
+  for (const f of files.filter((x) => /\.(html|css)$/.test(x))) {
+    const src = read(f).replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, '');
+    for (const m of src.matchAll(/\bsrcset="([^"]+)"|url\('([^']+)'\)/g)) {
+      const u = m[1] || m[2];
+      if (isLocal(u) && !resolves(u, dirname(join(NOVO, f)), NOVO)) out.push(`points at nothing: ${f} → ${u}`);
+    }
+    if (f !== 'css/cores.css' && COLOUR.test(f.endsWith('.css') ? src : [...src.matchAll(/style="([^"]*)"/g)].join())) out.push(`${f}: a colour outside css/cores.css`);
+  }
+  for (const f of files.filter((x) => x.endsWith('.js'))) {
+    const r = spawnSync(process.execPath, ['--check', join(NOVO, f)], { encoding: 'utf8' });
+    if (r.status !== 0) out.push(`${f}: ${r.stderr.trim().split('\n').slice(0, 4).join(' | ')}`);
+  }
+
+  // The addresses the stores use, without a script, and the policy word for word.
+  const words = (html) => text(html.match(/<article[^>]*>([\s\S]*?)<\/article>/)?.[1] || '').trim();
+  for (const f of [...FROZEN, 'privacidade.html', 'privacy.html']) {
+    if (!files.includes(f)) { out.push(`${f} is missing`); continue; }
+    if (/<script\b/i.test(read(f))) out.push(`${f} has a <script>`);
+  }
+  const policy = 'plugins/alvaras/privacidade/index.html';
+  if (!words(read(policy)) || words(read(policy)) !== words(readFileSync(join(ROOT, policy), 'utf8'))) out.push('the Alvarás policy no longer reads word for word like the published one');
+  for (const [f, says] of [['privacidade.html', ['90 dias', '30 dias', 'Turnstile', 'art. 18']], ['privacy.html', ['90 days', '30 days', 'Turnstile', 'art. 18']]]) for (const s of says) if (!read(f).includes(s)) out.push(`${f} no longer says "${s}"`);
+
+  // What he asked for and what is still his to decide.
+  const policies = [policy, 'privacidade.html', 'privacy.html'];
+  for (const f of files.filter((x) => /\.(html|js|css)$/.test(x))) {
+    let src = read(f);
+    if (policies.includes(f)) src = src.replaceAll(`mailto:${POLICY_CONTACT}`, '').replaceAll(POLICY_CONTACT, '');
+    const hit = src.match(CONTACT) || src.replaceAll('https://alyhenr.github.io', '').match(NOT_CLEARED) || src.match(NOT_ON_SITE) || src.match(/s[êe]nior|engenheiro de software|software engineer/i);
+    if (hit) out.push(`${f}: shows "${hit[0]}"`);
+    if (/<(header|footer)\b/i.test(src)) out.push(`${f}: has a header or a footer`);
+  }
+  if (!text(read('pt/index.html')).includes('No momento, eu brinco com software.')) out.push('pt/ no longer opens with his sentence');
+
+  // Two languages, one page: the same elements in the same order.
+  const shape = (f) => [...markup(read(f)).matchAll(/<([a-z0-9]+)\b([^>]*)>/gi)].map((m) => `${m[1]}${m[2].match(/\b(?:id|class)="[^"]*"/g)?.join('') || ''}`).filter((t) => t !== 'small');
+  const [pt, en] = [shape('pt/index.html'), shape('en/index.html')];
+  const at = pt.findIndex((t, i) => t !== en[i]);
+  if (at >= 0 || pt.length !== en.length) out.push(`pt/ and en/ differ in structure at ${pt[at]} / ${en[at]}: change both together`);
+
+  // The timing: each rest shows one whole painting and its text, and nothing jumps in between.
+  const M = await import(pathToFileURL(join(ROOT, 'novo/js/momento.js')).href);
+  M.REPOUSO.forEach((p, i) => {
+    const m = M.momento(p);
+    eq(m.ativo, i, `the still at rest at ${p}`);
+    eq([m.quadros[i].r, m.quadros[i].s, m.quadros[i].t], [1, 0, 1], `still ${i} at rest: whole, uncovered, its text on`);
+    eq(m.quadros.filter((q) => q.t > 0).length, 1, `texts showing at ${p}`);
+  });
+  for (let i = 0; i < 200; i++) {
+    const [a, b] = [M.momento(i / 200), M.momento((i + 1) / 200)];
+    a.quadros.forEach((q, k) => { for (const v of ['r', 's', 't']) if (Math.abs(q[v] - b.quadros[k][v]) > .08) out.push(`still ${k}'s ${v} jumps at ${i / 200}`); });
+  }
+
+  // The Gateway's contract.
+  const G = await import(pathToFileURL(join(ROOT, 'novo/js/gateway.js')).href);
+  eq(G.endereco('', 'pk'), '', 'no Gateway address, no submit URL');
+  eq(G.endereco('https://gw.example.dev/', 'pk_1'), 'https://gw.example.dev/v1/submit/pk_1', 'the submit URL');
+  eq(G.pedido({ nome: ' Ana ', contato: ' ana@exemplo.com ', mensagem: ' Oi ' }, 'tok'), { turnstile_token: 'tok', locale: 'pt-BR', fields: { name: 'Ana', email: 'ana@exemplo.com', message: 'Oi' } }, 'a request with an e-mail');
+  eq(G.pedido({ nome: 'Ana', contato: '+44 20  7946 0958', mensagem: 'x'.repeat(5000) }, 't').fields.phone, '+44 20 7946 0958', 'a foreign phone');
+  eq(G.pedido({ nome: 'Ana', contato: 'a@b.co', mensagem: 'x'.repeat(5000) }, 't').fields.message.length, 4000, 'a long message is cut');
+  for (const ok of ['ana@exemplo.com.br', '(11) 98765-4321', '+44 20 7946 0958']) eq(G.contatoValido(ok), true, `accepts ${ok}`);
+  for (const no of ['', 'ana', 'ana@', '12345', 'ligue 1198765432']) eq(G.contatoValido(no), false, `refuses "${no}"`);
+  eq(G.leitura(201, { ok: true }).tipo, 'enviado', '201');
+  eq(G.leitura(201, null).tipo, 'enviado', '201 without a body');
+  eq(G.leitura(422, { ok: false, error: 'invalid_fields', fields: { email: { code: 'invalid', message: 'x' }, phone: {}, name: {} } }).campos, ['contato', 'nome'], '422 names the form\'s fields');
+  eq(G.leitura(400, { ok: false, error: 'turnstile_failed' }).tipo, 'robo', 'turnstile_failed');
+  eq(G.leitura(429, {}, '30'), { tipo: 'muitos', campos: [], espera: 30 }, '429 with Retry-After');
+  eq(G.leitura(429, {}, null).espera, 0, '429 without Retry-After');
+  eq(G.leitura(429, {}, '9999').espera, G.ESPERA_MAXIMA, 'Retry-After is capped');
+  eq([G.leitura(503, null).tipo, G.leitura(404, {}).tipo], ['fora', 'erro'], '5xx and the rest');
+
+  // A phone's first load (page, styles, scripts, fonts, the mountain): the direction's 0.35 MB.
+  const gz = (f) => gzipSync(readFileSync(join(NOVO, f))).length;
+  const first = files.filter((f) => /^(js|css)\/|^pt\/index|^img\/(tintas|borda|papel)\.svg$/.test(f)).reduce((n, f) => n + gz(f), 0)
+    + files.filter((f) => f.endsWith('.woff2') || f === 'img/phone-montanha.webp').reduce((n, f) => n + statSync(join(NOVO, f)).size, 0);
+  if (first > 380e3) out.push(`a phone's first load is ${Math.round(first / 1e3)} KB, over 380`);
+  return out.length ? out.join('\n') : undefined;
+}
+
 /** Plain HTTP checks against the local Pages stand-in, before the browser flows. */
 async function checks(qa, base) {
   await qa.flow('http: the store URLs answer 200 as directories', 'http', async () => {
@@ -512,9 +611,17 @@ async function checks(qa, base) {
     }
     return bad.length ? bad.join('\n') : undefined;
   });
+  await qa.flow('http: the new portfolio answers the old public links', 'http', async () => {
+    const bad = [];
+    for (const p of ['/', '/pt/', '/en/', '/plugins/', '/plugins/alvaras/', '/plugins/alvaras/privacidade/', '/privacidade.html', '/projetos.html']) {
+      const r = await fetch(`${base}/_novo${p}`, { redirect: 'manual' });
+      if (r.status !== 200) bad.push(`${p} → ${r.status}`);
+    }
+    return bad.length ? bad.join('\n') : undefined;
+  });
   await qa.flow('http: our docs, QA and tooling are not served', 'http', async () => {
     const bad = [];
-    for (const p of ['/PRODUCT.md', '/ROADMAP.md', '/AGENTS.md', '/README.md', '/DESIGN.md', '/docs/MAP.md', '/design/final/index.html', '/e2e/flows/home.flow.mjs', '/package.json', '/jarvis.json', '/vendor/web/prices/README.md']) {
+    for (const p of ['/PRODUCT.md', '/ROADMAP.md', '/AGENTS.md', '/README.md', '/DESIGN.md', '/docs/MAP.md', '/design/final/index.html', '/novo/index.html', '/novo/pt/', '/e2e/flows/home.flow.mjs', '/package.json', '/jarvis.json', '/vendor/web/prices/README.md']) {
       const r = await fetch(base + p, { redirect: 'manual' });
       if (r.status !== 404) bad.push(`${p} → ${r.status}`);
     }
@@ -538,6 +645,7 @@ const steps = [
   { name: 'directions', run: async () => directions(), onPaths: true },
   { name: 'estimate', run: estimate, onPaths: true },
   { name: 'gateway', run: gateway, onPaths: true },
+  { name: 'novo', run: novo, onPaths: true },
   { name: 'scene', run: () => sceneCheck(), onPaths: true },
 ];
 
@@ -545,8 +653,8 @@ process.exit(
   await webQa({
     root: ROOT,
     steps,
-    need: ['install', 'published'],
-    build: { command: ['node', join(ROOT, '.jarvis/serve.mjs'), '{port}', SITE] },
+    need: ['install', 'published', 'novo'],
+    build: { command: ['node', join(ROOT, '.jarvis/serve.mjs'), '{port}', SITE, NOVO] },
     checks,
   }),
 );

@@ -1,0 +1,289 @@
+/* Guache: what every page shares (paper, buttons, the brush stroke), then the language screen,
+   the opening, the menu, the works, and the plain reading pages. Colours: cores.css. */
+*, *::before { box-sizing: border-box; }
+* { margin: 0; }
+html { background: var(--background); scrollbar-color: var(--accent) var(--background); -webkit-text-size-adjust: 100%; }
+body { overflow-x: clip; background: var(--background); color: var(--text); font: 500 19px/1.35 var(--body); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent); color: var(--text); }
+button, input, textarea { font: inherit; color: inherit; }
+button { border: 0; padding: 0; background: none; cursor: pointer; }
+a { color: inherit; }
+a, button { -webkit-tap-highlight-color: transparent; }
+ul { list-style: none; padding: 0; }
+img { display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* paper: the sheet is a ::before, so the shadow and the focus ring stay outside the cut */
+.papel { position: relative; isolation: isolate; color: var(--text); filter: drop-shadow(0 5px 7px var(--shade)); }
+.papel::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-small);
+  background: var(--folha, var(--surface)) url('../img/papel.svg');
+}
+
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 24px 2px; font: 900 28px/1 var(--display); text-decoration: none; white-space: nowrap; transition: transform .3s var(--out); }
+.botao:has(.i) { padding-left: 18px; }
+.botao:hover { transform: rotate(-1.5deg) scale(1.04); }
+.botao:active { transform: scale(.97); }
+.botao[disabled] { opacity: .6; pointer-events: none; }
+.vermelho { --folha: var(--primary); color: var(--onPrimary); }
+.amarelo { --folha: var(--accent); }
+
+/* a game-style choice: huge letters, the brush stroke on the chosen one */
+.opcao { position: relative; isolation: isolate; display: block; width: max-content; max-width: 100%; font: 900 min(8.4vw, 14.4svh)/1 var(--display); letter-spacing: -.01em; white-space: nowrap; text-decoration: none; text-align: left; color: var(--text-night); padding: .02em .2em .1em 0; transition: padding .4s var(--out); }
+.opcao:hover { color: var(--accent); }
+.opcao.escolhida { color: var(--onPrimary); padding-left: .26em; padding-right: .42em; }
+.traco { position: absolute; z-index: -1; left: -.12em; top: -.01em; width: calc(100% + .12em); height: 1.12em; transform: rotate(-1deg); visibility: hidden; }
+.escolhida > .traco { visibility: visible; animation: pinta .5s var(--out); }
+@keyframes pinta { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+.teclas { display: flex; gap: 24px; font-weight: 800; align-items: center; color: var(--text-night); }
+.teclas span { display: flex; align-items: center; gap: 6px; }
+kbd { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 9px; border: 2px solid currentColor; border-radius: 5px; font: 800 16px/1 var(--body); }
+kbd .i { width: 16px; height: 16px; margin: 0 -4px; }
+@media (hover: none) { .teclas { display: none; } }
+
+/* from one page to the next, the new one is painted over the old from the top */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) { mix-blend-mode: normal; mask: url('../img/borda.svg') 0 0 / 100% 220% no-repeat; animation: cobre 1.1s cubic-bezier(.5, 0, .2, 1) both; }
+}
+@keyframes cobre { from { mask-position: 0 100%; } to { mask-position: 0 0; } }
+
+/* ---------- the language screen ---------- */
+.idiomas { position: relative; min-height: 100svh; overflow: hidden; display: grid; align-content: center; gap: 1.5svh; padding: 8svh var(--edge); }
+/* 48 pixels of the mountain: enough to promise something, not enough to tell */
+.espera { position: absolute; inset: -12%; z-index: -2; width: 124%; height: 124%; object-fit: cover; filter: blur(26px); animation: respira 9s ease-in-out infinite alternate; }
+@keyframes respira { from { transform: scale(1); } to { transform: scale(1.09) translateY(-2%); } }
+.idiomas::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--veil-a), var(--veil-b)); }
+.idiomas .opcao { font-size: min(15.5vw, 21svh); outline: none; }
+.idiomas .opcao:focus-visible { text-decoration: underline; text-decoration-thickness: .045em; text-underline-offset: .1em; }
+.idiomas .teclas { position: absolute; left: var(--edge); bottom: var(--floor); }
+
+/* ---------- the opening ---------- */
+/* by default (no script, less motion, data saving, a weak phone) three still pages, one under the other */
+.quadro { position: relative; height: 100vh; height: 100svh; container-type: size; }
+.cena { position: absolute; inset: 0; overflow: hidden; }
+/* the picture's box covers the frame and holds the planets, so both follow the same crop */
+.capa {
+  --ratio: 1.6; container-type: size; position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: max(100cqw, 100cqh * var(--ratio)); height: max(100cqh, 100cqw / var(--ratio));
+}
+.capa img { width: 100%; height: 100%; object-fit: cover; }
+
+/* moving: one sticky stage, the next picture painted over the last as the page scrolls (abertura.js) */
+.vivo .abertura { height: 480vh; height: 480svh; }
+.vivo .palco { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.vivo .quadro { position: absolute; inset: 0; height: auto; pointer-events: none; }
+.vivo .quadro.ativo { pointer-events: auto; }
+.vivo .quadro + .quadro { --t: 0; }
+.vivo .quadro + .quadro .cena { mask: url('../img/borda.svg') 0 calc((1 - var(--r, 0)) * 100%) / 100% 220% no-repeat; }
+.vivo .quadro.inteiro .cena { mask: none; }
+.vivo .capa { transform: translateY(calc((1 - var(--r, 1)) * -7% + var(--s, 0) * 9%)) scale(calc(1 + (1 - var(--r, 1)) * .2 + var(--s, 0) * .2)); }
+.sequencia { position: absolute; inset: 0; }
+html:not(.com-sequencia) .sequencia { visibility: hidden; }
+.com-sequencia .quadro .cena { mask: none !important; }
+.com-sequencia .capa { transform: none; }
+.com-sequencia .capa picture { visibility: hidden; }
+.com-sequencia .mundo { opacity: var(--t, 1); }
+
+.fala { position: absolute; left: var(--edge); top: 5.6svh; opacity: var(--t, 1); }
+.dia { color: var(--text); }
+.noite { color: var(--text-night); }
+.fala h1, .fala h2 { font: 900 min(6.1vw, 9.8svh)/.9 var(--display); letter-spacing: -.005em; text-wrap: balance; }
+.fala h1 { font-size: min(6.9vw, 11svh); width: 6.2em; margin-top: .1em; }
+.oi { font: 400 min(2.9vw, 4.6svh)/1 var(--display); }
+.resto { font-size: min(1.95vw, 3.1svh); font-weight: 800; margin-top: .55em; line-height: 1.15; }
+.dica { position: absolute; right: var(--edge); bottom: var(--floor); display: flex; align-items: center; gap: 8px; padding: 13px 22px 13px 16px; font-weight: 800; line-height: 1.1; opacity: var(--t, 1); }
+.dica .i { animation: sobe 1.8s var(--out) infinite alternate; }
+@keyframes sobe { from { transform: translateY(3px); } to { transform: translateY(-3px); } }
+.subida h2 { width: 8.4em; font-size: min(5.3vw, 8.5svh); }
+.espaco .fala { top: 3.6svh; }
+.espaco .fala h2 { font-size: min(4.3vw, 6.9svh); white-space: nowrap; }
+.espaco .resto { margin-top: .3em; }
+
+/* the planets: numbers from design/scenes/02-guache/planets.json */
+.mundo { position: absolute; border-radius: 28px;
+  left: calc((var(--x) - var(--e)) * 1cqw); width: calc(var(--e) * 2cqw);
+  top: calc(var(--y) * 1cqh); height: calc((var(--l) - var(--y)) * 1cqh + 48px); }
+.nome { position: absolute; top: calc((var(--l) - var(--y)) * 1cqh); left: calc((var(--lx) - var(--x) + var(--e)) * 1cqw);
+  transform: translateX(-50%) rotate(var(--giro, -1.5deg)); padding: 7px 20px 9px; font: 900 34px/1 var(--display); transition: transform .35s var(--out); }
+.mundo:hover .nome, .mundo:focus-visible .nome { --folha: var(--primary); color: var(--onPrimary); transform: translateX(-50%) scale(1.14); }
+.m-lab     { --x: 17.2; --e: 13;   --y: 30;   --l: 72.5; --lx: 17.2; }
+.m-jarvis  { --x: 48.7; --e: 17.3; --y: 18.5; --l: 72;   --lx: 49.6; --giro: 1deg; }
+.m-alvaras { --x: 82.9; --e: 15.5; --y: 23.5; --l: 66;   --lx: 83; }
+
+/* the only fixed things: Menu, and at the end a way to write to him */
+.abrir, .escrever { position: fixed; z-index: 5; bottom: var(--floor); }
+.abrir { left: var(--edge); }
+.escrever { right: var(--edge); visibility: hidden; opacity: 0; translate: 0 20px; transition: opacity .3s, translate .5s var(--out), visibility 0s .3s, transform .3s var(--out); }
+.no-espaco .escrever { visibility: visible; opacity: 1; translate: 0 0; transition-delay: 0s; }
+
+/* ---------- the menu ---------- */
+dialog { border: 0; padding: 0; background: none; color: inherit; }
+.tela { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; overflow: hidden auto; overscroll-behavior: contain; }
+.tela::backdrop { background: linear-gradient(90deg, var(--veil-a), var(--veil-b)); animation: aparece .35s; }
+@keyframes aparece { from { opacity: 0; } }
+/* the painting itself is blurred: Safari doesn't blur behind a dialog's ::backdrop */
+html:has(.tela[open]) { overflow: hidden; }
+html:has(.tela[open]) :is(.quadro.visto .capa, .sequencia) { filter: blur(13px); scale: 1.06; }
+html:has(.tela[open]) :is(.fala, .dica, .abrir, .escrever, .nome) { opacity: 0; }
+.menu {
+  position: relative; min-height: 100%; padding: 5svh var(--edge) 0; overflow-x: clip;
+  display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 3vw; row-gap: 3svh;
+}
+.opcoes { align-self: center; display: grid; justify-items: start; gap: 1svh; }
+.folhas { align-self: center; min-width: 0; }
+.folha { padding: 40px 42px; rotate: .7deg; animation: chega .6s var(--out); }
+.folha::before, .miolo::before { clip-path: var(--cut-big); }
+@keyframes chega { from { transform: translateX(46vw) rotate(9deg); } to { transform: none; } }
+.barra { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; gap: 30px; padding: 6px 0 var(--floor); pointer-events: none; }
+.barra > .botao { pointer-events: auto; }
+.barra .recado { margin-left: auto; }
+.em-contato .recado { visibility: hidden; }
+
+.obras { display: grid; gap: 14px; }
+.obras a { display: grid; grid-template-columns: min(11.4vw, 18.5svh) 1fr; gap: 24px; align-items: center; text-decoration: none; }
+.obras img, .miolo > img { width: 100%; height: auto; border-radius: 47% 53% 51% 49% / 52% 46% 54% 48%; transition: rotate .4s var(--out); }
+.obras a:hover img { rotate: -7deg; }
+.obras a:hover b { color: var(--primary-deep); }
+.obras b { display: block; font: 900 44px/1 var(--display); margin-bottom: 4px; }
+.f-sobre { --folha: var(--surface-sobre); font: 400 min(2.1vw, 3.5svh)/1.16 var(--display); rotate: -.8deg; }
+.f-sobre img { width: 62%; height: auto; margin-bottom: 22px; clip-path: polygon(0 5%, 34% 0, 70% 4%, 100% 0, 97% 48%, 100% 96%, 62% 100%, 28% 96%, 2% 100%, 3% 52%); }
+.f-sobre p + p { margin-top: .6em; }
+.f-idioma ul { display: grid; gap: 12px; }
+.f-idioma a { font: 900 min(4.2vw, 7svh)/1.1 var(--display); text-decoration-thickness: 3px; text-underline-offset: .12em; }
+.f-idioma a:hover { color: var(--primary-deep); }
+.f-idioma [aria-current] { text-decoration: none; }
+.f-idioma small { font: 500 19px/1 var(--body); margin-left: 10px; color: var(--textMuted); }
+
+/* ---------- writing to him ---------- */
+.f-contato { --folha: var(--surface-contato); }
+form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+form > * { grid-column: 1 / -1; min-width: 0; }
+form > .meia { grid-column: auto; }
+label { display: block; font-weight: 800; font-size: 18px; }
+input, textarea { display: block; width: 100%; margin-top: 5px; min-height: 48px; padding: 10px 12px; font-weight: 500; font-size: 18px; background: var(--field); border: 2px solid var(--border); border-radius: 3px; resize: vertical; caret-color: var(--primary); }
+[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.erro { color: var(--danger); font-weight: 800; font-size: 16px; line-height: 1.2; margin-top: 4px; }
+.erro:empty, .aviso:empty { display: none; }
+.nota { font-size: 16px; line-height: 1.3; }
+.aviso { font-weight: 800; line-height: 1.25; }
+.aviso.ruim { color: var(--danger); }
+.verifica { min-height: 65px; }
+form .botao { justify-self: start; }
+.folha :focus-visible, .miolo :focus-visible { outline-color: var(--primary-deep); outline-offset: 2px; }
+
+/* ---------- one work, up close ---------- */
+.ficha { width: min(560px, 100vw - 32px); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 8px; overflow: hidden auto; color: var(--text); overscroll-behavior: contain; }
+.ficha[open] { animation: pousa .45s var(--out); }
+.ficha::backdrop { background: var(--veil-b); }
+@keyframes pousa { from { transform: translateY(34px) rotate(4deg); } }
+.miolo { padding: 30px 36px 32px; }
+.miolo > img { float: right; width: 148px; margin: -6px -8px 8px 18px; }
+.miolo h2 { font: 900 56px/1 var(--display); }
+.miolo .linha { font-weight: 800; font-size: 21px; line-height: 1.3; margin-top: 6px; }
+.miolo p + p { margin-top: 12px; }
+.acoes { clear: both; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 20px; }
+.sair { min-height: 48px; padding: 0 12px; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a.sair { display: inline-flex; align-items: center; }
+
+/* without a script the menu and the works are simply the rest of the page */
+.sem-js :is(.abrir, .escrever, .opcoes, .barra, [data-fechar]) { display: none; }
+.sem-js dialog { display: block; position: static; width: auto; height: auto; max-height: none; padding: 24px var(--edge); }
+.sem-js .menu { display: block; padding: 0; }
+.sem-js .folha { max-width: 640px; margin: 0 auto 28px; }
+.sem-js .ficha { max-width: 640px; }
+
+/* ---------- reading pages: extensions, policies, not found ---------- */
+.leitura { min-height: 100svh; padding: 26px var(--edge) 60px; background: var(--background) url('../img/espera.webp') center / cover fixed; background-blend-mode: soft-light; }
+.leitura > * { max-width: 860px; margin-inline: auto; }
+.volta { display: block; }
+.pagina { margin-top: 26px; padding: 46px 52px 52px; overflow-wrap: anywhere; }
+.pagina::before { clip-path: var(--cut-big); }
+.pagina h1 { font: 900 clamp(42px, 7vw, 68px)/.95 var(--display); text-wrap: balance; }
+.pagina h2 { font: 900 32px/1.05 var(--display); margin-top: 1.3em; }
+.pagina p, .pagina ul, .pagina table, .pagina dl { margin-top: .8em; }
+.pagina ul:not(.lista) { list-style: disc; padding-left: 1.2em; }
+.pagina a { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.pagina a.botao { text-decoration: none; }
+.pagina hr { border: 0; border-top: 2px dashed var(--textMuted); margin: 24px 0 0; }
+.pagina code { background: var(--field); padding: 1px 5px; border-radius: 3px; font-size: .92em; }
+.pagina table { width: 100%; border-collapse: collapse; }
+.pagina :is(th, td) { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 2px solid var(--border); overflow-wrap: normal; }
+.pagina .abre { font-size: 23px; line-height: 1.3; }
+.pagina dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; }
+.pagina dt { font-weight: 800; }
+.pagina dd { margin: 0; }
+.pagina figure { margin-top: 22px; }
+.pagina figure img { width: 100%; height: auto; border: 2px solid var(--border); }
+.pagina figcaption { margin-top: 6px; font-size: 17px; color: var(--textMuted); }
+
+/* ---------- big desks: small text grows with the picture ---------- */
+@media (min-width: 1700px) and (min-height: 900px) {
+  body { font-size: 24px; }
+  .nome { font-size: 44px; }
+  .tela .botao, .abrir, .escrever { font-size: 35px; min-height: 68px; }
+  .obras b { font-size: 58px; }
+  .folha { padding: 52px 54px; }
+  label, input, textarea { font-size: 22px; }
+  .nota, .erro { font-size: 19px; }
+  .ficha { width: 700px; }
+  .miolo .linha { font-size: 26px; }
+  .leitura { font-size: 20px; }
+}
+
+/* ---------- phone ---------- */
+@media (max-aspect-ratio: 13/20) {
+  .capa { --ratio: .46187; }
+  .fala { left: 20px; right: 16px; top: 3.4svh; }
+  .fala h1 { font-size: min(14.6vw, 7svh); }
+  .oi { font-size: min(7vw, 3.4svh); }
+  .subida h2 { font-size: min(14vw, 6.7svh); width: 6.6em; }
+  .resto { font-size: min(5.1vw, 2.5svh); }
+  .dica { left: 16px; right: auto; bottom: auto; top: 27svh; width: 168px; font-size: 17px; padding: 10px 16px 10px 10px; gap: 5px; }
+  .espaco .fala { top: 2.6svh; }
+  .espaco .fala h2 { font-size: min(11.6vw, 5.4svh); width: 6.4em; white-space: normal; }
+  .espaco .resto { font-size: min(4.7vw, 2.3svh); }
+
+  .nome { font-size: 27px; padding: 6px 15px 8px; }
+  .mundo { height: calc((var(--l) - var(--y)) * 1cqh + 41px); }
+  .m-lab     { --x: 68.5; --e: 19; --y: 60.5; --l: 80.5; --lx: 68.5; }
+  .m-jarvis  { --x: 34.9; --e: 25; --y: 34.5; --l: 59.5; --lx: 35; }
+  .m-alvaras { --x: 65.5; --e: 22; --y: 13;   --l: 36.3; --lx: 72; z-index: 1; }
+
+  .botao { min-height: 52px; font-size: 25px; padding: 0 18px 2px; gap: 7px; }
+  .botao:has(.i) { padding-left: 13px; }
+  .barra { gap: 8px; margin-top: auto; }
+  .barra .recado { font-size: min(25px, 6.3vw); }
+  .idiomas::before, .tela::backdrop { background: linear-gradient(var(--veil-a), var(--veil-b)); }
+  .menu { display: flex; flex-direction: column; padding-top: 2.6svh; gap: 1.8svh; }
+  .opcoes { align-self: stretch; gap: 0; }
+  .opcao { font-size: min(15vw, 7.4svh); }
+  .idiomas .opcao { font-size: min(19vw, 13svh); }
+  .folhas { align-self: stretch; }
+  .folha { padding: 20px 20px 22px; }
+  @keyframes chega { from { transform: translateY(50vh) rotate(-7deg); } to { transform: none; } }
+  .obras { gap: 8px; }
+  .obras a { grid-template-columns: min(29vw, 13.2svh) 1fr; gap: 14px; font-size: min(18px, 2.15svh); line-height: 1.2; }
+  .obras b { font-size: min(33px, 4svh); margin-bottom: 1px; }
+  .f-sobre { font-size: min(5.7vw, 2.75svh); }
+  .f-sobre img { width: 48%; margin-bottom: 12px; }
+  .f-idioma a { font-size: min(11vw, 5.4svh); }
+  form { gap: 10px; }
+  label { font-size: 16px; }
+  input, textarea { min-height: 46px; margin-top: 3px; padding: 8px 10px; font-size: 16px; }
+  .nota { font-size: 15px; }
+  .miolo { padding: 22px 22px 24px; }
+  .miolo > img { width: 112px; }
+  .miolo h2 { font-size: 46px; }
+  .pagina { padding: 32px 22px 36px; }
+  .leitura { padding-top: 16px; background-attachment: scroll; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, ::backdrop { animation: none !important; transition: none !important; }
+}

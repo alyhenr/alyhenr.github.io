@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" class="sem-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alysson</title>
+<meta name="description" content="Right now, I play with software. A mountain, a drone and a planet for every project.">
+<meta name="theme-color" content="#0D2227">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://alyhenr.github.io/en/">
+<link rel="alternate" hreflang="pt-BR" href="https://alyhenr.github.io/pt/">
+<link rel="alternate" hreflang="en" href="https://alyhenr.github.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://alyhenr.github.io/">
+<link rel="preload" as="image" href="../img/phone-montanha.webp" media="(max-aspect-ratio: 13/20)" fetchpriority="high">
+<link rel="preload" as="image" href="../img/desktop-montanha.webp" media="not all and (max-aspect-ratio: 13/20)" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/londrina-900.woff2" crossorigin>
+<link rel="stylesheet" href="../css/cores.css">
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/modo.js"></script>
+<script type="module" src="../js/pagina.js"></script>
+</head>
+<body>
+<button class="botao papel abrir" type="button" data-abrir-menu aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="../img/tintas.svg#i-menu"/></svg>Menu</button>
+
+<main>
+  <div class="abertura" data-abertura>
+    <div class="palco">
+      <!-- Studio's painted sequence mounts here when it arrives: data-src is its module (js/abertura.js) -->
+      <div class="sequencia" data-sequencia data-src="" aria-hidden="true"></div>
+
+      <section class="quadro dia inteiro" data-quadro="montanha" aria-labelledby="t-montanha">
+        <div class="cena"><div class="capa">
+          <picture>
+            <source media="(max-aspect-ratio: 13/20)" srcset="../img/phone-montanha.webp">
+            <img src="../img/desktop-montanha.webp" width="1920" height="1200" fetchpriority="high" alt="Late afternoon on a mountaintop: an inventor with spiky hair and flying goggles eats an apple, a battered laptop on his lap. A little handmade robot peers at him and a drone waits its turn.">
+          </picture>
+        </div></div>
+        <div class="fala">
+          <p class="oi">Hi, I’m Alysson.</p>
+          <h1 id="t-montanha">Right now, I&nbsp;play with software.</h1>
+        </div>
+        <p class="dica papel"><svg class="i" aria-hidden="true"><use href="../img/tintas.svg#i-sobe"/></svg>Scroll to launch the drone</p>
+      </section>
+
+      <section class="quadro noite subida" data-quadro="subida" aria-labelledby="t-subida">
+        <div class="cena"><div class="capa">
+          <picture>
+            <source media="(max-aspect-ratio: 13/20)" srcset="../img/phone-subida.webp">
+            <img src="../img/desktop-subida.webp" width="1920" height="1200" loading="lazy" fetchpriority="low" alt="The drone climbs above guava-coloured clouds, leaving a trail of paint. Far below, small on the summit, the inventor and the robot look up. Higher still it is already night and the first stars are out.">
+          </picture>
+        </div></div>
+        <div class="fala">
+          <h2 id="t-subida">We’re always learning.</h2>
+          <p class="resto">Always playing with something different.</p>
+        </div>
+      </section>
+
+      <section class="quadro noite espaco" data-quadro="espaco" aria-labelledby="t-espaco">
+        <div class="cena"><div class="capa">
+          <picture>
+            <source media="(max-aspect-ratio: 13/20)" srcset="../img/phone-espaco.webp">
+            <img src="../img/desktop-espaco.webp" width="1920" height="1200" loading="lazy" fetchpriority="low" alt="In space, three painted planets and two still in pencil. The drone comes flying in between them.">
+          </picture>
+          <a class="mundo m-lab" href="#obra-lab" data-obra><span class="nome papel">Lab</span></a>
+          <a class="mundo m-jarvis" href="#obra-jarvis" data-obra><span class="nome papel">Jarvis</span></a>
+          <a class="mundo m-alvaras" href="#obra-alvaras" data-obra><span class="nome papel">Alvarás</span></a>
+        </div></div>
+        <div class="fala">
+          <h2 id="t-espaco">Every planet is&nbsp;a&nbsp;project.</h2>
+          <p class="resto">Pick one and step in.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<button class="botao papel amarelo escrever" type="button" data-abrir-menu="contato" aria-haspopup="dialog">Send a message</button>
+
+<dialog class="tela" id="menu" aria-label="Menu">
+  <div class="menu">
+    <div class="opcoes" role="tablist" aria-orientation="vertical" aria-label="Menu">
+      <button class="opcao escolhida" type="button" role="tab" id="o-trabalhos" aria-controls="trabalhos" aria-selected="true"><svg class="traco" aria-hidden="true"><use href="../img/tintas.svg#pincelada"/></svg>Work</button>
+      <button class="opcao" type="button" role="tab" id="o-sobre" aria-controls="sobre" aria-selected="false" tabindex="-1"><svg class="traco" aria-hidden="true"><use href="../img/tintas.svg#pincelada"/></svg>About</button>
+      <button class="opcao" type="button" role="tab" id="o-contato" aria-controls="contato" aria-selected="false" tabindex="-1"><svg class="traco" aria-hidden="true"><use href="../img/tintas.svg#pincelada"/></svg>Contact</button>
+      <button class="opcao" type="button" role="tab" id="o-idioma" aria-controls="idioma" aria-selected="false" tabindex="-1"><svg class="traco" aria-hidden="true"><use href="../img/tintas.svg#pincelada"/></svg>Language</button>
+    </div>
+
+    <div class="folhas">
+      <div class="folha papel" id="trabalhos" role="tabpanel" aria-labelledby="o-trabalhos">
+        <ul class="obras">
+          <li><a href="#obra-jarvis" data-obra><img src="../img/mundo-jarvis.webp" width="420" height="420" loading="lazy" alt=""><span><b>Jarvis</b>An engineering company made of AI agents, running on a Mac mini.</span></a></li>
+          <li><a href="#obra-alvaras" data-obra><img src="../img/mundo-alvaras.webp" width="420" height="420" loading="lazy" alt=""><span><b>Alvarás</b>A browser extension that keeps track of when building permits expire.</span></a></li>
+          <li><a href="#obra-lab" data-obra><img src="../img/mundo-lab.webp" width="420" height="420" loading="lazy" alt=""><span><b>Lab</b>Short pieces about engineering, one subject each.</span></a></li>
+        </ul>
+      </div>
+
+      <div class="folha papel f-sobre" id="sobre" role="tabpanel" aria-labelledby="o-sobre">
+        <img src="../img/robo.webp" width="480" height="420" loading="lazy" alt="The robot up close, with its big brass eye">
+        <p>I’m not attached to job titles. Nobody comes down to one.</p>
+        <p>I like to play with things, to learn, to try a bit of everything. I like maths, physics and projects that push me.</p>
+        <p>And I love heading out into the wild and staying offline.</p>
+      </div>
+
+      <div class="folha papel f-contato" id="contato" role="tabpanel" aria-labelledby="o-contato">
+        <form data-contato novalidate aria-label="Message to Alysson">
+          <div class="meia">
+            <label for="c-nome">Name</label>
+            <input id="c-nome" name="nome" type="text" autocomplete="name" maxlength="120" required aria-describedby="e-nome">
+            <p class="erro" id="e-nome"></p>
+          </div>
+          <div class="meia">
+            <label for="c-contato">E-mail or phone</label>
+            <input id="c-contato" name="contato" type="text" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="e-contato">
+            <p class="erro" id="e-contato"></p>
+          </div>
+          <div>
+            <label for="c-mensagem">Message</label>
+            <textarea id="c-mensagem" name="mensagem" rows="4" maxlength="4000" required aria-describedby="e-mensagem"></textarea>
+            <p class="erro" id="e-mensagem"></p>
+          </div>
+          <div class="verifica" data-verifica hidden></div>
+          <p class="nota">I only use your details to reply to you. <a href="../privacy.html">Privacy policy</a></p>
+          <button class="botao papel vermelho" type="submit">Send</button>
+          <p class="aviso" role="status" aria-live="polite"></p>
+          <noscript><p class="aviso">Sending needs JavaScript turned on.</p></noscript>
+        </form>
+      </div>
+
+      <div class="folha papel f-idioma" id="idioma" role="tabpanel" aria-labelledby="o-idioma">
+        <ul>
+          <li><a href="../pt/" lang="pt-BR" hreflang="pt-BR" data-idioma>Português</a></li>
+          <li><a href="../en/" lang="en" hreflang="en" data-idioma aria-current="true">English</a> <small>now</small></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="barra">
+      <button class="botao papel" type="button" data-fechar><svg class="i" aria-hidden="true"><use href="../img/tintas.svg#i-fechar"/></svg>Close</button>
+      <p class="teclas" aria-hidden="true"><span><kbd><svg class="i"><use href="../img/tintas.svg#i-sobe"/></svg></kbd><kbd><svg class="i"><use href="../img/tintas.svg#i-desce"/></svg></kbd> choose</span><span><kbd>Enter</kbd> enter</span><span><kbd>Esc</kbd> close</span></p>
+      <button class="botao papel amarelo recado" type="button" data-recado>Send a message</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="ficha" id="obra-jarvis" aria-labelledby="n-jarvis">
+  <div class="papel miolo">
+    <img src="../img/mundo-jarvis.webp" width="420" height="420" loading="lazy" alt="">
+    <h2 id="n-jarvis">Jarvis</h2>
+    <p class="linha">An engineering company made of AI agents, running on a Mac mini.</p>
+    <p>I set the course from my phone. Jarvis takes the request, sorts the queue, and each department does its part: products, art, research.</p>
+    <p>It isn’t one robot doing everything alone. It’s a way of working with rules, reviews and tests: whatever fails goes back, with the reason. It’s in use every day.</p>
+    <div class="acoes"><button class="sair" type="button" data-fechar>Back</button></div>
+  </div>
+</dialog>
+
+<dialog class="ficha" id="obra-alvaras" aria-labelledby="n-alvaras">
+  <div class="papel miolo">
+    <img src="../img/mundo-alvaras.webp" width="420" height="420" loading="lazy" alt="">
+    <h2 id="n-alvaras">Alvarás</h2>
+    <p class="linha">A browser extension that keeps track of when building permits expire.</p>
+    <p>One click on a permit’s page reads its date, and every permit sits in a single list, the first to expire on top. It’s made for civil engineers in Brazil.</p>
+    <p>It’s free and has no server: everything stays in your browser.</p>
+    <div class="acoes"><a class="botao papel vermelho" href="../plugins/alvaras/" hreflang="pt-BR">See the extension</a><a class="sair" href="../plugins/alvaras/privacidade/" hreflang="pt-BR">Privacy (in Portuguese)</a><button class="sair" type="button" data-fechar>Back</button></div>
+  </div>
+</dialog>
+
+<dialog class="ficha" id="obra-lab" aria-labelledby="n-lab">
+  <div class="papel miolo">
+    <img src="../img/mundo-lab.webp" width="420" height="420" loading="lazy" alt="">
+    <h2 id="n-lab">Lab</h2>
+    <p class="linha">Short pieces about engineering, one subject each.</p>
+    <p>The first ones are still being written.</p>
+    <div class="acoes"><button class="sair" type="button" data-fechar>Back</button></div>
+  </div>
+</dialog>
+</body>
+</html>
