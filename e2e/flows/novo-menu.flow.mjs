@@ -52,6 +52,25 @@ export const flow = {
     expect(altura > .99, `closing the menu threw the page back to ${altura}`);
     await subirAte(page, 0);
 
+    step('opening and closing in a hurry never leaves the page, and Back still closes the menu');
+    const pressa = await page.evaluate(async () => {
+      const m = document.querySelector('#menu');
+      const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+      for (const ms of [0, 1, 3, 8, 20, 0, 1, 3]) {
+        document.querySelector('.abrir').click();
+        await esperar(ms);
+        m.close();
+        await esperar(ms);
+      }
+      document.querySelector('.abrir').click();
+      await esperar(400);
+      return { aberto: m.open, passos: history.state?.telas };
+    });
+    expect(pressa.aberto && pressa.passos?.join() === 'menu', `after the hurry: ${JSON.stringify(pressa)}`);
+    await page.goBack();
+    await menu.waitFor({ state: 'hidden' });
+    expect(new URL(page.url()).pathname === '/_novo/pt/', 'Back left the page instead of closing the menu');
+
     step('tabbing to a planet brings space up');
     await page.locator('.m-lab').focus();
     await page.waitForFunction(() => document.querySelector('.quadro.ativo')?.dataset.quadro === 'espaco');

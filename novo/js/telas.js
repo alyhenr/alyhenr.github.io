@@ -10,26 +10,50 @@ export function ligarTelas() {
   const folha = (aba) => document.getElementById(aba.getAttribute('aria-controls'));
 
   /* ---- open, close, Back ---- */
+  // `abertas` is what is on screen, the oldest first; the history follows it. A step back happens a
+  // moment after it is asked for, so only one runs at a time: otherwise a menu opened again in that
+  // moment is stepped over, and the visitor thrown out of the page.
+  let abertas = [];
+  let andando = false;
   const pilha = () => history.state?.telas || [];
-  const mostrar = (d) => { if (!d.open) d.showModal(); };
-  function abrir(d) {
-    if (d.open) return;
-    mostrar(d);
+  function acertar() {
+    if (andando) return;
+    const passos = pilha();
+    let iguais = 0;
+    while (iguais < passos.length && passos[iguais] === abertas[iguais]) iguais++;
     // The page never leaves its place behind a dialog. Without this, stepping back restores the old
     // scroll a moment later, under a visitor who has already moved on.
-    history.scrollRestoration = 'manual';
-    history.pushState({ telas: [...pilha(), d.id] }, '');
-    history.scrollRestoration = 'manual';
+    if (passos.length || abertas.length) history.scrollRestoration = 'manual';
+    if (iguais < passos.length) {
+      andando = true;
+      history.go(iguais - passos.length);
+      return;
+    }
+    for (let n = iguais + 1; n <= abertas.length; n++) {
+      history.pushState({ telas: abertas.slice(0, n) }, '');
+      history.scrollRestoration = 'manual';
+    }
+  }
+  function abrir(d) {
+    if (d.open) return;
+    d.showModal();
+    abertas = [...abertas.filter((id) => id !== d.id), d.id];
+    acertar();
   }
   for (const d of dialogos) {
-    d.addEventListener('close', () => { if (pilha().includes(d.id)) history.back(); });
+    d.addEventListener('close', () => {
+      if (d.open) return; // opened again before this arrived
+      abertas = abertas.filter((id) => id !== d.id);
+      acertar();
+    });
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     for (const b of $$('[data-fechar]', d)) b.addEventListener('click', () => d.close());
   }
   addEventListener('popstate', () => {
-    const abertas = pilha();
+    if (andando) { andando = false; acertar(); return; } // our own step: see what changed meanwhile
+    abertas = pilha().filter((id) => document.getElementById(id));
     for (const d of [...dialogos].reverse()) if (d.open && !abertas.includes(d.id)) d.close();
-    for (const id of abertas) { const d = document.getElementById(id); if (d) mostrar(d); }
+    for (const id of abertas) { const d = document.getElementById(id); if (!d.open) d.showModal(); }
   });
   if (pilha().length) history.replaceState(null, '');
   // On the way out it goes back to normal, so a reload, or Back from an extension's page, keeps its
