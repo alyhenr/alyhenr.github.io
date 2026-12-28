@@ -1,7 +1,7 @@
 # Roadmap — Portfolio
 
 ## Queue
-- **New portfolio in Guache: the painted opening and the site around it** (agreed) — The owner saw Studio's motion test and approved it: "ficou bem legal por mim, seguimos, vamos avançar com o portfólio" (call, 2026-12-28).
+- **New portfolio in Guache: the painted opening and the site around it** (building) — The owner saw Studio's motion test and approved it: "ficou bem legal por mim, seguimos, vamos avançar com o portfólio" (call, 2026-12-28).
   Goal: the new portfolio, from the chosen Guache direction (design/directions/02-guache), working whole and ready for him to look at.
   Starts from: Studio's motion test and its verdict (the delivery of 2026-12-27), the direction's pitch, and his words in docs/IDEAS.md (the portfolio from scratch, the text about him, its tone, the two languages).
   In:
