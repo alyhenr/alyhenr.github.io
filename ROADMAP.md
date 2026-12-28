@@ -1,6 +1,23 @@
 # Roadmap — Portfolio
 
 ## Queue
+- **New portfolio in Guache: the painted opening and the site around it** (agreed) — The owner saw Studio's motion test and approved it: "ficou bem legal por mim, seguimos, vamos avançar com o portfólio" (call, 2026-12-28).
+  Goal: the new portfolio, from the chosen Guache direction (design/directions/02-guache), working whole and ready for him to look at.
+  Starts from: Studio's motion test and its verdict (the delivery of 2026-12-27), the direction's pitch, and his words in docs/IDEAS.md (the portfolio from scratch, the text about him, its tone, the two languages).
+  In:
+  - The full scene's direction, sent to Studio as a request: the mountain, the drone's release, the climb and the painted space, driven back and forth by the scroll, one sequence for phone and one for desktop, fixing what the test's verdict named.
+  - The site, written from scratch with none of the old code: a first screen that is only the language choice (Portuguese or English), like a small game menu; no top bar and no footer; the game-style menu; works as planets; about him; contact. The language can be changed later in the menu.
+  - Copy in both languages from his own words, opening with "No momento, eu brinco com software"; no job title and no list of technologies.
+  - The page works with the still paintings first, so it doesn't wait on Studio; the sequence goes in when it arrives.
+  - The still version for reduced motion, data saving and slow phones. Keep the extensions' pages and privacy policies at the addresses the stores use, and the contact form's connection.
+  Out: publishing or replacing the live site (his word, later); the blog and its agent; moving the character as in a game; a custom domain; paid services.
+  Leave for him, without inventing: which social networks appear, and the unfinished works' names; hide what isn't decided.
+  Done when:
+  - On phone and desktop he can choose a language, scroll the whole opening both ways, open the menu, see the works and reach contact.
+  - It is usable with keyboard and with reduced motion, and readable before the sequence loads.
+  - The measured weight on a phone is in the report, beside the 4 to 7 MB estimate.
+  - The old public links (extensions and policies) still answer.
+  - He has a preview link, and nothing has been published.
 
 ## Ideas
 
