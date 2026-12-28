@@ -1,8 +1,8 @@
 # alyhenr.github.io
 
-My site, in Portuguese: sites for small businesses (packages, a live price
-estimate, a contact form), the projects I build on my own, and the browser
-extensions I publish, along with the privacy policy each one needs.
+My site, in Portuguese and English: a painted climb from a mountaintop to
+space, where each planet is something I build, plus the browser extensions I
+publish, along with the privacy policy each one needs.
 
 **Live:** <https://alyhenr.github.io>
 
@@ -14,32 +14,27 @@ dependencies: the site's files are served exactly as committed.
 ## Structure
 
 ```
-index.html            Início: the stage, the four steps, packages, calculator, contact
-projetos.html         Projetos: Jarvis, Alvarás, the Lab, GitHub
-privacidade.html      the contact form's privacy policy
-plugins/              browser extensions  ← URLs are frozen, see below
-404.html              custom not-found page
-
-css/tokens.css        every colour, font and size decision (light and dark)
-css/site.css          the components
-fonts/                Anybody and Hanken Grotesk, self-hosted
-img/plates/           the stage's plates (Studio's, from the scene)
-js/stage.js           the sticky stage, and the mount for its 3D scene
-js/scene/             the 3D scene's bundle (Studio's traco-wireframe with three; tools/bundle-scene.mjs)
-js/site.js            the calculator and the contact form
-js/contact.js         the form's request to the Gateway and its answers (pure, tested)
-js/contact-config.js  the Gateway's endpoint and the Turnstile site key (the one config place)
-js/estimate.js        what the calculator hands the form (pure, tested)
-js/flow.js            the live architecture diagrams
-vendor/web/prices/    the price catalogue and its quote math (vendored)
+novo/                 the site, published at the root of the domain
+  index.html          the first screen: Português or English
+  pt/  en/            the page, once per language: the climb, the menu, the works, contact
+  privacidade.html    the contact form's privacy policy (privacy.html in English)
+  plugins/            browser extensions  ← URLs are frozen, see below
+  404.html            custom not-found page
+  css/cores.css       the fonts and every colour
+  css/site.css        everything else
+  js/                 the climb, the menu and the form, as ES modules
+  img/  fonts/        the paintings and the self-hosted fonts
+js/contact-config.js  the form's endpoint and Turnstile site key (the one config place)
 ```
+
+The other pages and folders at the root (`index.html`, `css/`, `js/`,
+`vendor/`…) are the previous site: kept and tested, no longer published.
 
 ## Design
 
-"Traço": a dark stage where loose lines become a site on a phone as you
-scroll through the four steps, then calm light sections. The design system
-is in `DESIGN.md`. Retheme from `css/tokens.css`; nothing else hardcodes a
-colour.
+"Guache": gouache paintings, cut paper and a red brush stroke. The scroll
+climbs from the mountain to space and back; with reduced motion, data saving
+or a weak phone, the same paintings stay still. The design is in `DESIGN.md`.
 
 ## ⚠️ Frozen URLs
 
@@ -52,7 +47,7 @@ dead policy URL fails review — not just the first one, every future one:
 /plugins/alvaras/privacidade/
 ```
 
-The policy text is a verbatim copy of `PRIVACY.md` in the extension's own
+They live in `novo/plugins/`. The policy text is a verbatim copy of `PRIVACY.md` in the extension's own
 repo. Restyle it freely; **do not reword it**. Reviewers compare it against
 the manifest, and any discrepancy is a rejection. Change both files together
 and update the date in both.
@@ -62,22 +57,22 @@ These pages carry no script: reviewers and crawlers may not run JavaScript.
 ## Running it locally
 
 ```sh
-node .jarvis/serve.mjs 8000
+node .github/stage-site.mjs _novo --novo
+node .jarvis/serve.mjs 8000 _novo
 ```
 
 Open <http://localhost:8000>. It serves the site the way Pages does, 404
-included. (`python3 -m http.server 8000` also works, without the 404 page.)
+included.
 
 ## Checks
 
-`node .jarvis/qa.mjs` checks every local link, the frozen URLs, the
-calculator's quotes against the price rules, that no page shows a phone or
-e-mail, and each page in Chromium and WebKit with Playwright. `package.json`
+`node .jarvis/qa.mjs` checks every local link, the frozen URLs, that both
+languages match, that only the policies show an e-mail, and the pages in
+Chromium and WebKit with Playwright. `package.json`
 exists only for that; the site itself still has no dependencies.
 
 ## Deploying
 
-Push to `main`. The workflow in `.github/workflows/deploy.yml` stages the
-site's files with `.github/stage-site.mjs` (the root `*.html` pages, `css/`,
-`js/`, `fonts/`, `img/`, `plugins/` and the vendored price files) and
+Push to `main`. The workflow in `.github/workflows/deploy.yml` stages
+`novo/` and the form's config with `.github/stage-site.mjs --novo` and
 publishes only those to GitHub Pages.

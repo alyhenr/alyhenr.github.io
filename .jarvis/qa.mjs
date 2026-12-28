@@ -20,15 +20,15 @@
  *                root-absolute paths
  *   estimate     the calculator's quotes against the agency's quote rules (vendor/web/prices),
  *                and Pacotes prontos against prices.json
- *   published    stages the site into .qa/site with the deploy's own script (.github/stage-site.mjs),
- *                checks deploy.yml uploads that folder, and that it holds every page, asset and
+ *   published    checks deploy.yml publishes the new portfolio (stage-site.mjs --novo) and uploads what
+ *                it staged; stages the previous site into .qa/site and checks it holds every page, asset and
  *                frozen URL the site links to and none of our files (docs, roadmap, QA, tooling),
  *                and that no page shows a phone number, an e-mail, "sênior" or an app kept off it.
- *                The HTTP checks and the flows then run against that folder: what goes live.
+ *                The HTTP checks and the flows run against that folder and the one `novo` stages.
  *   gateway      the contact form's request to the Gateway and its reading of each answer (js/contact.js)
  *   scene        js/scene/traco-wireframe.js is what tools/bundle-scene.mjs makes from Studio's
  *                package and three (pinned), and within the scene's 140 KB gzip budget
- *   novo         the new portfolio (novo/): staged into .qa/novo, its links, colours, frozen URLs, policy
+ *   novo         the site the deploy publishes (novo/): staged into .qa/novo, its links, colours, frozen URLs, policy
  *                text, twin languages, timing, Gateway contract and first-load weight
  * There is no lint, typecheck, build or unit test in this codebase: those steps don't exist here.
  * Nothing runs against a live service: the contact flows abort every request off the local server,
@@ -46,9 +46,9 @@ import { OUT as SCENE_BUNDLE, check as sceneCheck } from '../tools/bundle-scene.
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP_DIRS = new Set(['.git', '.github', '.jarvis', '.qa', 'node_modules', 'e2e', 'docs', '_novo', '_site', 'work']);
-/** The site's pages under the repo root (design/ holds mockups, novo/ the next site: neither is published). */
+/** The site's pages under the repo root of the previous site (design/ holds mockups; novo/, the published site, has its own step). */
 const sitePages = (root = ROOT) => pages(root).filter((p) => !/^(design|novo)\//.test(rel(p, root)));
-/** Where the `published` step stages the site, and what the flows are served from. */
+/** Where the `published` step stages the previous site; its flows are served from it. */
 const SITE = join(ROOT, '.qa/site');
 /** Where the `novo` step stages the new portfolio; its flows see it under /_novo/. */
 const NOVO = join(ROOT, '.qa/novo');
@@ -511,7 +511,7 @@ async function gateway() {
 }
 
 /**
- * The new portfolio (novo/, never published yet), staged as it would be at the domain's root.
+ * The new portfolio (novo/), staged the way the deploy publishes it at the domain's root.
  */
 async function novo() {
   const out = [];

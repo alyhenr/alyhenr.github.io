@@ -3,11 +3,10 @@
  * Stages the site's own files into one folder, the one the deploy uploads to GitHub Pages.
  * Everything else in the repo (our docs, roadmap, QA, .jarvis/, package.json) stays out.
  *
- *   node .github/stage-site.mjs <out-dir>          the live site
- *   node .github/stage-site.mjs <out-dir> --novo   the new portfolio (novo/), for the QA and previews;
- *                                                  the deploy uses it only on the owner's word
+ *   node .github/stage-site.mjs <out-dir> --novo   the site (novo/): what the deploy publishes
+ *   node .github/stage-site.mjs <out-dir>          the previous site, for the QA only
  *
- * The site is every .html page at the repo root plus the folders in SITE_DIRS and the vendored
+ * The previous site is every .html page at the repo root plus the folders in SITE_DIRS and the vendored
  * files in SITE_FILES (what the pages load from vendor/), copied at the same paths (the
  * store-submitted /plugins/alvaras/ URLs depend on it). Dotfiles never go.
  * A new top-level folder the pages use (an img/, a new section) goes in SITE_DIRS; the QA's
@@ -23,7 +22,7 @@ export const SITE_DIRS = ['css', 'js', 'fonts', 'img', 'plugins'];
 /** Files the pages load from vendor/ (the rest of a vendored package, its README and CHANGELOG, stays). */
 export const SITE_FILES = ['vendor/web/prices/prices.json', 'vendor/web/prices/quote.mjs'];
 
-/** The paths (relative to the repo root) the site is made of. */
+/** The paths (relative to the repo root) the previous site is made of. */
 export function sitePaths(root = REPO) {
   const pages = readdirSync(root, { withFileTypes: true })
     .filter((e) => e.isFile() && e.name.endsWith('.html') && !e.name.startsWith('.'))
@@ -31,7 +30,7 @@ export function sitePaths(root = REPO) {
   return [...pages.sort(), ...SITE_DIRS, ...SITE_FILES];
 }
 
-/** Copies the site into `out` (emptied first). Returns the staged paths. */
+/** Copies the previous site into `out` (emptied first). Returns the staged paths. */
 export function stage(out, root = REPO) {
   const target = resolve(out);
   if (target === resolve(root)) throw new Error('stage-site: the output folder cannot be the repo root');
@@ -47,8 +46,8 @@ export function stage(out, root = REPO) {
 }
 
 /**
- * Copies the new portfolio (novo/, whole) into `out` (emptied first), as it would be at the root of
- * the domain. The form's one config file is shared with the live site: js/contact-config.js.
+ * Copies the site (novo/, whole) into `out` (emptied first), as it is at the root of the domain.
+ * The form's one config file is shared with the previous site: js/contact-config.js.
  */
 export function stageNovo(out, root = REPO) {
   const target = resolve(out);

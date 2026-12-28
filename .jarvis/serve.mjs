@@ -7,7 +7,7 @@
  * `root` defaults to the repo root (handy while editing); the QA passes the staged folder
  * (.qa/site, made by .github/stage-site.mjs), so its flows see exactly what the deploy publishes.
  *
- * `novo`: the new portfolio's staged folder, also served under /_novo/ for its flows (never live).
+ * `novo`: the new portfolio's staged folder, also served under /_novo/ for its flows (live, it is at the root).
  *
  * What it mimics from Pages:
  *   /dir/          → /dir/index.html

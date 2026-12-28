@@ -1,18 +1,29 @@
 # Portfolio — architecture
 
 ## Stack
-Hand-written HTML, CSS and vanilla JavaScript. No framework, no build step at deploy, no runtime dependencies: the committed files are the site. `package.json` holds tooling only: `playwright-core` for the QA, and `three` and `esbuild` (pinned) for the one generated file, the scene's bundle (`js/scene/traco-wireframe.js`), which `tools/bundle-scene.mjs` makes by hand and which is committed.
+Hand-written HTML, CSS and vanilla JavaScript. No framework, no build step at deploy, no runtime dependencies: the committed files are the site. `package.json` holds tooling only: `playwright-core` for the QA, and `three` and `esbuild` (pinned) for the previous site's one generated file, its scene's bundle (`js/scene/traco-wireframe.js`), which `tools/bundle-scene.mjs` makes by hand and which is committed.
 
 ## Where it runs
 GitHub Pages, as a user page (repo `alyhenr/alyhenr.github.io`, served at the domain root).
 - `.github/workflows/deploy.yml` runs on **every push to `main`** (and by hand), so a push to main is a production deploy.
-- It stages the site with `.github/stage-site.mjs` into `_site/` and uploads only that folder as the Pages artifact. The staged site is every root `*.html` page, `css/`, `js/` (with the scene's bundle), `fonts/`, `img/`, `plugins/`, and the two vendored files the calculator loads (`SITE_FILES`: `vendor/web/prices/prices.json` and `quote.mjs`), all at the same paths, with dotfiles left out.
+- It stages the site with `.github/stage-site.mjs _site --novo` and uploads only that folder as the Pages artifact: `novo/` whole, at the domain's root, plus `js/contact-config.js`, with dotfiles left out.
 - Our docs, design mockups, roadmap, QA and tooling stay in the (public) repo and are never served.
 - Pages serves `404.html` for any missing path, at any depth, and keeps that path in the address bar.
 
 There is no backend of its own, no database, no API keys and no environment variables. The contact form posts to the Gateway (a separate service that receives our sites' forms) behind Cloudflare Turnstile; both are set in `js/contact-config.js`, and while its endpoint is empty the form validates and says the request was not sent.
 
-## Parts
+## The site (`novo/`)
+What the deploy publishes. `.github/stage-site.mjs <out> --novo` stages it as it sits at the domain's root, with `js/contact-config.js` copied in. Static HTML, CSS and ES modules, no build and no dependencies, and none of the previous site's code.
+- **Languages**: `/` only chooses; `/pt/` and `/en/` are twin static pages. The choice is kept in `localStorage` (`idioma`) to have it already chosen next time. Changing it in the menu carries the scroll's progress over in `sessionStorage`.
+- **The climb** (`js/abertura.js`): `.abertura` is 480svh tall with a sticky stage. The scroll gives a progress 0–1; `js/momento.js` turns it into how much of each still is painted (`--r`), covered (`--s`) and how visible its text is (`--t`); the CSS does the rest with transforms.
+- **Two versions** (`js/modo.js`, before the first paint): `vivo` as above; `parado`, the three stills as plain pages, for reduced motion, Save-Data, 2G/3G or `deviceMemory` ≤ 2. Without JavaScript it is `parado` too, with the menu's sheets and the works laid out below.
+- **Studio's sequence**: requested on 28/12 (`design/scenes/02-guache.md` has the interface). When it arrives, `data-src` on `[data-sequencia]` in both pages names its module and `stageNovo` copies its files. It mounts after `load`, only in `vivo`; the stills stay in front until `onReady` and return on `onError`.
+- **Menu and works** (`js/telas.js`): native `<dialog>`s; each one open is a history entry, so Back closes it. `abertas` is what is on screen and the history follows it, one step at a time, since a step back only lands a moment after it is asked for.
+- **The form** (`js/contato.js`, `js/gateway.js`): the same Gateway contract and config as the previous site's form, without the estimate. It answers in the page's language with its own messages, always sends `locale: 'pt-BR'`, and loads Turnstile on the form's first focus.
+- **Weight on a phone** (measured 28/12, text gzipped): 0.33 MB to the first painting, 0.65 MB with the other two, 0.77 MB with the menu's pictures. Studio's estimate for the sequence is 5.5 MB more.
+
+## The previous site (repo root, not published)
+The Traço storefront, still in the repo and still tested. `.github/stage-site.mjs <out>` without the flag stages it, for the QA only.
 - **Pages**: one HTML file per page: `index.html` (Início), `projetos.html`, `privacidade.html` (the form's privacy policy, no script), `plugins/index.html`, `plugins/<slug>/index.html`, `plugins/<slug>/privacidade/index.html` and `404.html`.
   - Each page writes out the shared header (nav: Início, Projetos, Extensões) and footer. There is no script-injected chrome, so every page reads without JavaScript.
   - The store pages (the three `plugins/` pages) carry no script at all.
@@ -45,25 +56,15 @@ There is no backend of its own, no database, no API keys and no environment vari
 - **Diagrams** (`js/flow.js`, Projetos): live SVG architecture diagrams (`[data-flow]`, packets along `path[data-wire]`, a log). They idle off screen, and reduced motion shows a still.
 - **Vendored packages** (`vendor/`): `vendor/web/prices/` is the web agency's catalogue (prices 1.1.0); `vendor/studio/traco-wireframe/` is Studio's scene (1.0.0), published only through its bundle and the plates made from it. Neither is edited here: ask the agency or Studio for a change and take the next version.
 
-## The new portfolio (`novo/`)
-Built beside the live site and not published. `.github/stage-site.mjs <out> --novo` stages it as it would sit at the domain's root, with `js/contact-config.js` copied in; the deploy doesn't use that flag. Static HTML, CSS and ES modules, no build and no dependencies, like the live site, and none of its code.
-- **Languages**: `/` only chooses; `/pt/` and `/en/` are twin static pages. The choice is kept in `localStorage` (`idioma`) to have it already chosen next time. Changing it in the menu carries the scroll's progress over in `sessionStorage`.
-- **The climb** (`js/abertura.js`): `.abertura` is 480svh tall with a sticky stage. The scroll gives a progress 0–1; `js/momento.js` turns it into how much of each still is painted (`--r`), covered (`--s`) and how visible its text is (`--t`); the CSS does the rest with transforms.
-- **Two versions** (`js/modo.js`, before the first paint): `vivo` as above; `parado`, the three stills as plain pages, for reduced motion, Save-Data, 2G/3G or `deviceMemory` ≤ 2. Without JavaScript it is `parado` too, with the menu's sheets and the works laid out below.
-- **Studio's sequence**: requested on 28/12 (`design/scenes/02-guache.md` has the interface). When it arrives, `data-src` on `[data-sequencia]` in both pages names its module and `stageNovo` copies its files. It mounts after `load`, only in `vivo`; the stills stay in front until `onReady` and return on `onError`.
-- **Menu and works** (`js/telas.js`): native `<dialog>`s; each one open is a history entry, so Back closes it.
-- **The form** (`js/contato.js`, `js/gateway.js`): the same Gateway contract and config as the live form, without the estimate. It answers in the page's language with its own messages, always sends `locale: 'pt-BR'`, and loads Turnstile on the form's first focus.
-- **Weight on a phone** (measured 28/12, text gzipped): 0.33 MB to the first painting, 0.65 MB with the other two, 0.77 MB with the menu's pictures. Studio's estimate for the sequence is 5.5 MB more.
-
 ## Paths
-- Links are document-relative: nested pages prefix `../`, `../../`, `../../../`.
+- Links are document-relative, in both sites: nested pages prefix `../`, `../../`, `../../../`.
 - `404.html` is the exception: it uses root-absolute paths only (`/css/…`), because Pages serves it at whatever depth was mistyped. A move to a project page (a path prefix) would break it.
 - Module scripts resolve their files from `import.meta.url`.
 
 ## Data
-- None is stored.
-- The content lives in the HTML; the prices live in `vendor/web/prices/prices.json`.
-- The site stores nothing. The contact form's data goes to the Gateway; `privacidade.html` says what, why, who sees it, the retention (while the lead's agency job is open; up to 90 days for one that went nowhere; the Gateway itself holds a message until Core pulls it, 30 days at most, and the IP only as a salted hash for hours), processing outside Brazil (Cloudflare), that only the owner answers, Turnstile, and the e-mail for data requests.
+- The site has no server or database of its own.
+- The content lives in the HTML (the previous site's prices in `vendor/web/prices/prices.json`).
+- The visitor's browser keeps the chosen language, nothing else past the visit. The contact form's data goes to the Gateway; `privacidade.html` and `privacy.html` say what, why, who sees it, the retention (while the lead's agency job is open; up to 90 days for one that went nowhere; the Gateway itself holds a message until Core pulls it, 30 days at most, and the IP only as a salted hash for hours), processing outside Brazil (Cloudflare), that only the owner answers, Turnstile, and the e-mail for data requests.
 - The Alvarás privacy policy page is a verbatim copy of `PRIVACY.md` in the extension's own repo (alvaras-pg).
 
 ## QA
@@ -73,15 +74,17 @@ Built beside the live site and not published. `.github/stage-site.mjs <out> --no
 - `scene`: the committed bundle is what `tools/bundle-scene.mjs` makes now, and within 140 KB gzip.
 - A local link checker over the pages and the scripts' module imports and `new URL(…, import.meta.url)`.
 - `tokens`: no colour outside `css/tokens.css`.
+- `novo`: the site, staged into `.qa/novo`: its links and colours, the frozen URLs without scripts, the Alvarás policy word for word, the two languages' structure, the climb's timing, the Gateway's contract and a phone's first load.
+- The other checks below are about the previous site, except `published`'s look at deploy.yml.
 - The frozen-URL checks: the store pages exist, have no script, and every page's nav links `/plugins/`.
 - `estimate`: the calculator's quotes against the agency's rules for the four tiers and every add-on, and Pacotes prontos against `prices.json`.
 - `gateway`: the form's request to the Gateway and its reading of each answer (`js/contact.js`).
 - `directions`: the rules of the opening's two directions (`design/directions/`) and of the round-2 mocks (`design/history/round-2/`). `design/` is never published.
 - `published`:
-  - It stages the site into `.qa/site` with the deploy's own script and checks that deploy.yml uploads what it staged.
+  - It checks that deploy.yml stages with `--novo` and uploads what it staged, then stages the previous site into `.qa/site`.
   - It checks the staged folder holds every linked page, asset and frozen URL, and none of our files.
   - It checks that no staged page shows a phone, an e-mail, "sênior" or an app kept off the site. The two policies (Alvarás's verbatim Contato line and `privacidade.html`) may show the one data-request e-mail, and `privacidade.html` must name the 90 days, Turnstile and that e-mail.
-- Then the HTTP checks (our files 404) and the Playwright flows in `e2e/flows/`, run against `.jarvis/serve.mjs` serving `.qa/site`.
+- Then the HTTP checks (our files 404) and the Playwright flows in `e2e/flows/`, run against `.jarvis/serve.mjs` serving `.qa/novo` under `/_novo/` (the `novo-*` flows) and `.qa/site` at `/`.
   - `serve.mjs` is a zero-dependency stand-in for GitHub Pages: directory index, `.html` fallback, `404.html` with status 404.
   - The flows run in Chromium and WebKit, at desktop and phone sizes.
   - The production site has no separate dev server, so there is no dev pass.

@@ -33,9 +33,10 @@
 
 ## Fixes and chores
 - New portfolio, when Studio delivers `guache`: name its module in `data-src` on `[data-sequencia]` in `novo/pt/` and `novo/en/`, stage its files (`stageNovo`), check both sizes and measure the phone's weight again.
-- New portfolio, on the owner's word: publish it (`--novo` in deploy.yml, AGENTS.md "The next site"). Waiting on him before or after: which social networks show, and the unfinished works' names.
+- New portfolio: publishing is committed (3d7ec9d, his word of 28/12) and done once the push is live. Waiting on him: which social networks show, and the unfinished works' names.
+- Proposed, waiting on the owner's word: remove the previous site's code (root pages, `css/`, `js/` but the form's config, `fonts/`, `img/`, `plugins/`, `vendor/`, the scene's tools, and their checks and flows). The Alvarás policy's word-for-word check reads the root copy today, so it needs another reference first.
 - New portfolio: try the climb on a real iPhone and a budget Android (tested in Chromium and WebKit at phone size only).
-- New portfolio: its policy (`novo/privacidade.html`) adds legitimate interest (LGPD art. 7º, IX) for messages that aren't about a job. The owner should read it before it goes live.
+- New portfolio: its policy (`novo/privacidade.html`) adds legitimate interest (LGPD art. 7º, IX) for messages that aren't about a job. The owner hasn't confirmed reading it.
 - Deploy day for the form: set `GATEWAY_URL` and the real `TURNSTILE_SITE_KEY` in `js/contact-config.js` (nothing else changes; the public site key is `0x4AAAAAAG7KDRq7of7MTPdF`, Managed mode, created 21/12, and Jarvis gives the Worker's address after the Gateway's first deploy), with alyhenr.github.io as the widget's hostname in Cloudflare and the Gateway's allowed origin. The Gateway must list `Retry-After` in `Access-Control-Expose-Headers` (else a 429 shows its message but the button doesn't wait).
 - `privacidade.html` was written from the brief and the owner's decisions, without the Gateway's docs/PRIVACY.md text (not in this repo; asked of Jarvis 13/11): bring its wording in line when that text arrives, and confirm 422's per-field shape (the form reads `fields` as an object or a list of `{field, message}`).
 - The privacy page is linked from the form's LGPD note only; a "Privacidade" link in every footer is six edits (the Alvarás pages too).
