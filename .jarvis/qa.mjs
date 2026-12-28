@@ -153,7 +153,7 @@ function published() {
   }
   if (uploaded && ['.', './'].includes(uploaded)) out.push('deploy.yml uploads the repo root: our docs, roadmap and QA would go public');
 
-  if (/stage-site\.mjs[^\n]*--novo/.test(workflow)) out.push('deploy.yml publishes the new portfolio: that waits for the owner\'s word (then this check goes)');
+  if (!/stage-site\.mjs[^\n]*--novo/.test(workflow)) out.push('deploy.yml must publish the new portfolio (stage-site.mjs with --novo)');
 
   stage(SITE, ROOT);
   const files = walkAll(SITE).map((f) => rel(f, SITE));

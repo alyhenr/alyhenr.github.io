@@ -28,12 +28,11 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      # Only the site's own files go public: the pages, css/, js/, fonts/, img/, plugins/ and
-      # the vendored prices the calculator loads (see the script). Our docs, roadmap, QA and
-      # tooling stay in the repo. The QA's `published` step
+      # Only the new portfolio (novo/) and the form's config go public, on the owner's word of
+      # 28/12/2026. Our docs, roadmap, QA and tooling stay in the repo. The QA's `novo` step
       # stages with the same script and checks the folder.
       - name: Stage the site
-        run: node .github/stage-site.mjs _site
+        run: node .github/stage-site.mjs _site --novo
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
