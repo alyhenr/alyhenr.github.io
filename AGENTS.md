@@ -10,6 +10,14 @@ Alysson's site on GitHub Pages, in pt-BR, in the Traço look (DESIGN.md): static
 - `node .jarvis/serve.mjs 8000`: the site locally the way Pages serves it (the README's `python3 -m http.server` also works, but has no 404 page).
 - First run on a machine: `npx playwright-core@1.53.2 install chromium webkit`.
 
+## The next site: `novo/`
+- `novo/` is the new portfolio (Guache), whole and **not published**. The rest of this file is about the live site, which stays until the owner says to swap.
+- It shares no code, style or asset with the live site, except the form's config: `js/contact-config.js`, copied in when it is staged. So look at it staged: `node .github/stage-site.mjs _novo --novo`, then serve `_novo` (`node .jarvis/serve.mjs 8001 _novo`). For his devices: `jarvis draft start portfolio _novo`, only when he asks for the link (Core blocks it in a build).
+- Swap day, on his word: `--novo` on deploy.yml's stage step, and drop the `published` check that forbids it.
+- `pt/index.html` and `en/index.html` are one page in two languages: every change goes in both (`novo` compares their structure). `privacidade.html` and `privacy.html` too, with the date.
+- No top bar, no footer, no job title, no list of technologies. His sentence opens it. What he hasn't decided stays hidden: social networks, the unfinished works' names, the blog.
+- Checks: `node .jarvis/qa.mjs novo`, and the flows `novo-*` (served under `/_novo/`).
+
 ## Rules
 - **Every push to `main` deploys to production** (`.github/workflows/deploy.yml`), and publishes only what `.github/stage-site.mjs` stages: every root `*.html` page plus `css/`, `js/`, `fonts/`, `img/`, `plugins/` and the vendored files in `SITE_FILES`. Our files stay out, and the QA's `published` step checks it. The repo itself is public, so nothing secret or private goes in it, ever.
 - **Frozen URLs**: `/plugins/`, `/plugins/alvaras/` and `/plugins/alvaras/privacidade/` are submitted to the Chrome Web Store and Firefox Add-ons. Never move or delete them, and every page's header nav keeps its link to `/plugins/`. The `frozen-urls` check guards this.
@@ -38,6 +46,7 @@ Alysson's site on GitHub Pages, in pt-BR, in the Traço look (DESIGN.md): static
 - The stage drops the scene when its warm frames' median is over 33 ms (`js/stage.js` `timeFrames`; `reason` `slow-frames`); a busy machine's software WebGL can be, so `stage-live` re-mounts with `frameBudgetMs` when the page's own mount fell back for that reason. Any other reason fails it. Don't time the gaps between frames: headless Chromium spaces them 2–135 ms apart on an empty page.
 - `published` doesn't scan the minified bundle for phone numbers (three's constants match).
 - `scene` (QA step) fails when `js/scene/traco-wireframe.js` isn't what `tools/bundle-scene.mjs` makes, or is over 140 KB gzip: rebundle after `npm ci` (three or the package changed).
+- In `novo/`, a still's edge is a fixed mask that slides (`site.css`, `.vivo .quadro + .quadro .cena`): animating `mask-position` would repaint every frame.
 - The new portfolio starts from zero (the owner, 26/12): reuse no code, style or asset of the current site in it. `design/directions/` already follows this.
 - Round 2's `site.js` and `flow.js` are one file copied into each `design/history/round-2/NN-*/` (the `directions` step fails when they differ).
 - The opening's directions pin their frames and move them by the scroll: a test scrolls the page (`scrollBy`), since `scrollIntoView` on a frame does nothing.

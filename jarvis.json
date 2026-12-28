@@ -16,7 +16,12 @@
     "js/contact.js",
     "js/contact-config.js",
     "privacidade.html",
-    "*privacidade*"
+    "*privacidade*",
+    "novo/pt/index.html",
+    "novo/en/index.html",
+    "novo/js/contato.js",
+    "novo/js/gateway.js",
+    "novo/privacy.html"
   ],
   "gate": "qa",
   "integrations": [

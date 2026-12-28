@@ -1,7 +1,7 @@
 # Roadmap — Portfolio
 
 ## Queue
-- **New portfolio in Guache: the painted opening and the site around it** (building) — The owner saw Studio's motion test and approved it: "ficou bem legal por mim, seguimos, vamos avançar com o portfólio" (call, 2026-12-28).
+- **New portfolio in Guache: the painted opening and the site around it** (ready) — The owner saw Studio's motion test and approved it: "ficou bem legal por mim, seguimos, vamos avançar com o portfólio" (call, 2026-12-28).
   Goal: the new portfolio, from the chosen Guache direction (design/directions/02-guache), working whole and ready for him to look at.
   Starts from: Studio's motion test and its verdict (the delivery of 2026-12-27), the direction's pitch, and his words in docs/IDEAS.md (the portfolio from scratch, the text about him, its tone, the two languages).
   In:
@@ -22,6 +22,10 @@
 ## Ideas
 
 ## Fixes and chores
+- New portfolio, when Studio delivers `guache`: name its module in `data-src` on `[data-sequencia]` in `novo/pt/` and `novo/en/`, stage its files (`stageNovo`), check both sizes and measure the phone's weight again.
+- New portfolio, on the owner's word: publish it (`--novo` in deploy.yml, AGENTS.md "The next site"). Waiting on him before or after: which social networks show, and the unfinished works' names.
+- New portfolio: try the climb on a real iPhone and a budget Android (tested in Chromium and WebKit at phone size only).
+- New portfolio: its policy (`novo/privacidade.html`) adds legitimate interest (LGPD art. 7º, IX) for messages that aren't about a job. The owner should read it before it goes live.
 - Deploy day for the form: set `GATEWAY_URL` and the real `TURNSTILE_SITE_KEY` in `js/contact-config.js` (nothing else changes; the public site key is `0x4AAAAAAG7KDRq7of7MTPdF`, Managed mode, created 21/12, and Jarvis gives the Worker's address after the Gateway's first deploy), with alyhenr.github.io as the widget's hostname in Cloudflare and the Gateway's allowed origin. The Gateway must list `Retry-After` in `Access-Control-Expose-Headers` (else a 429 shows its message but the button doesn't wait).
 - `privacidade.html` was written from the brief and the owner's decisions, without the Gateway's docs/PRIVACY.md text (not in this repo; asked of Jarvis 13/11): bring its wording in line when that text arrives, and confirm 422's per-field shape (the form reads `fields` as an object or a list of `{field, message}`).
 - The privacy page is linked from the form's LGPD note only; a "Privacidade" link in every footer is six edits (the Alvarás pages too).

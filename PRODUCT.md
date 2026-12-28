@@ -33,6 +33,15 @@ Alysson's site at alyhenr.github.io, in pt-BR: his storefront for sites for Braz
 - **A custom 404** at any depth. The old template's addresses (`/projects.html`, `/contact.html`, `/blog…`) send visitors to the new pages.
 - **Light and dark**: the light sections follow the phone's mode; the stage is always dark.
 
+## The new portfolio (built, not published)
+In `novo/`, waiting for the owner's word to replace the site above. It isn't a storefront: it is him, in Portuguese and English.
+- The first screen only asks for the language, like a game's first menu.
+- Then a painted mountaintop, "No momento, eu brinco com software.", and the scroll climbs with a drone to space and back.
+- In space each planet is a work (Jarvis, Alvarás, Lab) that opens up close.
+- A game-style menu holds the works, a few lines about him, the contact form and the language. No top bar, no footer.
+- Whoever asks for less motion, saves data or has a weak phone gets the same paintings, still.
+- The extensions' pages and policies keep their addresses, in the new look.
+
 ## Languages
 pt-BR throughout.
 

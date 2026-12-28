@@ -95,3 +95,12 @@ Made by Studio, never by the builder: traco-wireframe 1.0.0 is vendored in `vend
 
 ## Changed versus 01-traco
 Shared header/footer on every page (nav Início, Projetos, Extensões; header solid, sticky, no JS); stage counter reads "Passo N de 4"; Studio tag and ficha dropped; packages and calculator rebuilt on prices.json 1.1.0 + quote.mjs (tier radios, extra pages, add-ons, urgency, moved-tier note, launch tag, terms); phone total bar in the calculator; "sênior" removed, the owner's AI line added (Quem faz, footer); Projetos uses Esquema's live diagrams (Jarvis + a new Lab diagram), facts lists instead of eyebrows, "extensão" wording; extension pages and policy mocked in the new look; fonts trimmed to Anybody 700–900 + Hanken 400/600, self-hosted; plates as WebP/JPEG at 3 sizes; reduced motion keeps the 400 ms plate crossfade; every hardcoded colour moved into tokens.
+
+# The next site: "Guache"
+The look of `novo/`, chosen by the owner on 27/12/2026. The approved mockup and its pitch are `design/directions/02-guache/`; the running CSS is `novo/css/`.
+- **One mood, no light/dark split**: the paintings carry the light. Every colour is in `novo/css/cores.css` (bottle green, cut paper, citron, pale leaf, the red of the brush).
+- **Type**: Londrina Solid (400, 900) for titles, names and buttons; Alegreya Sans (500, 800) for small text. Self-hosted, OFL.
+- **Signature**: the red brush stroke marks the choice, and a sheet of cut paper answers it. Paper (`.papel`) is the only surface; its cut never has two equal sides.
+- **Fixed on screen**: Menu, and "Enviar mensagem" once in space. Nothing else.
+- **Phone framing** up to an aspect ratio of 13/20; wider windows use the desktop paintings.
+- **Studio piece**: `guache`, the painted sequence behind the climb, full screen, [design/scenes/02-guache.md](design/scenes/02-guache.md). Requested 28/12/2026; the stills hold its place.

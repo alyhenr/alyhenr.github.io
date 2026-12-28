@@ -13,6 +13,21 @@
 
 Every page writes out the same header (`.site-head`, nav `aria-label="Site"`) and footer (`.site-foot`); change one, change all six.
 
+## The new portfolio (`novo/`, not published; the QA serves it under `/_novo/`)
+| Path | What |
+|---|---|
+| `novo/index.html`, `js/idioma.js` | The first screen: only Português / English |
+| `novo/pt/index.html`, `novo/en/index.html` | The page: the climb (three `.quadro`), the menu dialog (`#trabalhos`, `#sobre`, `#contato`, `#idioma`), one dialog per work (`#obra-*`). A link with one of those hashes opens it |
+| `novo/privacidade.html`, `novo/privacy.html` | The form's policy, both languages, no script |
+| `novo/plugins/…` | The extensions' pages and the Alvarás policy at the same frozen addresses, no script |
+| `novo/projetos.html`, `novo/404.html` | The old Projetos address (goes to the works); not found |
+| `novo/js/modo.js` | In the head: moving or still version |
+| `novo/js/abertura.js`, `momento.js` | The climb and Studio's slot (`data-src` on `[data-sequencia]`); its timing, pure |
+| `novo/js/telas.js`, `pagina.js` | The dialogs and Back; the entry point |
+| `novo/js/contato.js`, `gateway.js` | The form in both languages; the Gateway's contract, pure |
+| `novo/css/cores.css`, `site.css` | Fonts and every colour; everything else |
+| `novo/img/` | The stills, planets, `tintas.svg` (brush stroke, icons), `borda.svg` (the painted edge), `papel.svg` (paper grain) |
+
 ## Styles, fonts, images
 - `css/tokens.css`: `@font-face` and every colour, type, space and motion token (light, dark, the stage set).
 - `css/site.css`: the components (DESIGN.md lists them).
@@ -43,7 +58,7 @@ Every page writes out the same header (`.site-head`, nav `aria-label="Site"`) an
 ## Design (ours, never published)
 - `DESIGN.md` (root): the Traço design system, page by page; `design/final/`: its final mockups (`index.html`, `projetos.html`, `alvaras.html`, `privacidade.html`, dark variants, `style.css`, `stage.js`, `shots/`; remake the shots with `node design/tools/shots-final.mjs`).
 - `design/directions/NN-<slug>/`: the new portfolio's opening in two directions: `02-guache` (illustrated), the one the owner chose on 27/12, and `01-ultima-luz` (realistic), not chosen, in the showcase layout Core serves to his phone. Written from zero: they share nothing with the live site. Each: `index.html` (four `data-shot` frames: montanha, subida, espaco, menu), `style.css`, `ui.js` (the menu dialog, the planets' cards, the scroll), `pitch.md`, `scene/` (the pictures, desktop and phone), `shots/` (remake: `node design/tools/shots-directions.mjs [--probe <folder>] [slug]`).
-- `design/scenes/01-ultima-luz/`, `design/scenes/02-guache/`: the scripts that render those pictures (Blender, pinned in jarvis.json `heavy_tools`, and Python), each with a README. `design/scenes/02-guache.md` directs the motion test asked of Studio on 27/12 (its stills in `02-guache/frames/`); the full scene waits for the owner's ok on it. `design/tools/fetch-assets.py` fetches the CC0 assets into a folder outside the repo.
+- `design/scenes/01-ultima-luz/`, `design/scenes/02-guache/`: the scripts that render those pictures (Blender, pinned in jarvis.json `heavy_tools`, and Python), each with a README. `design/scenes/02-guache.md` directs the full opening asked of Studio on 28/12 (the approved stills in `02-guache/frames/`, the motion test's scripts in `02-guache/motion-test/`). `design/tools/fetch-assets.py` fetches the CC0 assets into a folder outside the repo.
 - `design/history/round-2/NN-<slug>/`: round 2 of the look options (`01-traco` cinematic, `02-roteiro` film, `03-esquema` system), kept as history: `index.html` (the home, `data-shot` sections), `projetos.html` (the Projetos page), `style.css` (tokens light/dark), `pitch.md` (pt-BR pitch, then look, techniques, pieces and notes), `shots/` (the `-p-` ones are the Projetos page's), `scene/` (the Studio slot's key frames as JPEGs).
   - `site.js` and `flow.js` are one file copied into each direction (the QA's `directions` step checks they match): `site.js` holds the provisional `CATALOGUE` (packages, per-page and per-feature figures, the "preço de lançamento" flag), the estimate, the calculator → contact form wiring and the form's validation (it never sends); `flow.js` animates the live SVG diagrams (`[data-flow]`, packets along `path[data-wire]`). The Jarvis diagram is the same SVG in the three Projetos pages.
   - The `links` check covers these pages too, so a link must resolve locally or be absolute; the extension's URLs are linked absolute (alyhenr.github.io).
@@ -55,5 +70,6 @@ Every page writes out the same header (`.site-head`, nav `aria-label="Site"`) an
 - `.jarvis/qa.mjs`: the QA (steps `install`, `syntax`, `links`, `tokens`, `frozen-urls`, `published`, `directions`, `estimate`; HTTP checks; flows, served from `.qa/site`). `estimate` holds the calculator's unit tests (figures worked out by hand from the agency's rules); `gateway` the form's request and answers (`js/contact.js`); `published` also scans the staged site for phones, e-mails, "sênior" and apps kept off it.
 - `.jarvis/serve.mjs`: local GitHub Pages stand-in (`[port] [root]`; root defaults to the repo).
 - `.jarvis/web/kit.mjs`: Jarvis's web QA kit (Jarvis-owned; never edit, re-apply the pack).
+- `e2e/flows/novo-*.flow.mjs`: the new portfolio (`novo-abertura`, `novo-menu`, `novo-parado` reduced motion, `novo-sem-js`, `novo-contato` with the Gateway mocked, `novo-sequencia` Studio's slot with a stand-in); `_novo.mjs` holds their helpers.
 - `e2e/flows/*.flow.mjs`: `home`, `calculator`, `contact` (no endpoint: validates, says not sent), `contact-send` (the Gateway and Turnstile mocked: every answer), `privacy` (the policy without JS; the e-mail on no other page), `projetos`, `pages`, `extensions`, `privacy-policy-without-js`, `not-found`, `stage-reduced-motion`, `stage-without-js`, `stage-no-webgl`, `stage-weak-phone` (the plates-only cases: the scene never fetched), `stage-scene` (stand-in modules drive Studio's callbacks: ready, beat, a slow first frame then fast frames (live), slow frames (plates), an error), `stage-live` (the real scene, five beats both ways); `_lib.mjs` holds their helpers.
 - `package.json`, `package-lock.json`: pin `playwright-core` for the QA only.

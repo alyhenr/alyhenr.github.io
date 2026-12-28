@@ -45,6 +45,16 @@ There is no backend of its own, no database, no API keys and no environment vari
 - **Diagrams** (`js/flow.js`, Projetos): live SVG architecture diagrams (`[data-flow]`, packets along `path[data-wire]`, a log). They idle off screen, and reduced motion shows a still.
 - **Vendored packages** (`vendor/`): `vendor/web/prices/` is the web agency's catalogue (prices 1.1.0); `vendor/studio/traco-wireframe/` is Studio's scene (1.0.0), published only through its bundle and the plates made from it. Neither is edited here: ask the agency or Studio for a change and take the next version.
 
+## The new portfolio (`novo/`)
+Built beside the live site and not published. `.github/stage-site.mjs <out> --novo` stages it as it would sit at the domain's root, with `js/contact-config.js` copied in; the deploy doesn't use that flag. Static HTML, CSS and ES modules, no build and no dependencies, like the live site, and none of its code.
+- **Languages**: `/` only chooses; `/pt/` and `/en/` are twin static pages. The choice is kept in `localStorage` (`idioma`) to have it already chosen next time. Changing it in the menu carries the scroll's progress over in `sessionStorage`.
+- **The climb** (`js/abertura.js`): `.abertura` is 480svh tall with a sticky stage. The scroll gives a progress 0–1; `js/momento.js` turns it into how much of each still is painted (`--r`), covered (`--s`) and how visible its text is (`--t`); the CSS does the rest with transforms.
+- **Two versions** (`js/modo.js`, before the first paint): `vivo` as above; `parado`, the three stills as plain pages, for reduced motion, Save-Data, 2G/3G or `deviceMemory` ≤ 2. Without JavaScript it is `parado` too, with the menu's sheets and the works laid out below.
+- **Studio's sequence**: requested on 28/12 (`design/scenes/02-guache.md` has the interface). When it arrives, `data-src` on `[data-sequencia]` in both pages names its module and `stageNovo` copies its files. It mounts after `load`, only in `vivo`; the stills stay in front until `onReady` and return on `onError`.
+- **Menu and works** (`js/telas.js`): native `<dialog>`s; each one open is a history entry, so Back closes it.
+- **The form** (`js/contato.js`, `js/gateway.js`): the same Gateway contract and config as the live form, without the estimate. It answers in the page's language with its own messages, always sends `locale: 'pt-BR'`, and loads Turnstile on the form's first focus.
+- **Weight on a phone** (measured 28/12, text gzipped): 0.33 MB to the first painting, 0.65 MB with the other two, 0.77 MB with the menu's pictures. Studio's estimate for the sequence is 5.5 MB more.
+
 ## Paths
 - Links are document-relative: nested pages prefix `../`, `../../`, `../../../`.
 - `404.html` is the exception: it uses root-absolute paths only (`/css/…`), because Pages serves it at whatever depth was mistyped. A move to a project page (a path prefix) would break it.
