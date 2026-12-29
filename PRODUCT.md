@@ -10,7 +10,7 @@ Alysson's site at alyhenr.github.io, in Portuguese and English: it is him, what 
 
 ## What it does
 - **The first screen** (`/`) only asks for the language, like a game's first menu.
-- **The climb** (`/pt/`, `/en/`): a painted mountaintop, "No momento, eu brinco com software.", and the scroll climbs with a drone to space and back.
+- **The climb** (`/pt/`, `/en/`): a painted mountaintop, "No momento, eu brinco com software.", and the scroll plays a painted film both ways: he lifts the drone, it climbs through the clouds, and space opens planet by planet.
 - **Works**: in space each planet is a work (Jarvis, Alvarás, Lab) that opens up close. Two more planets are pencilled in, without names.
 - **The menu**, game-style, holds the works, a few lines about him, the contact form and the language. No top bar, no footer.
 - **Contact by form only**: name, e-mail or phone, message, with a link to its privacy page. It is built to send to the Gateway, behind Cloudflare's Turnstile anti-bot check, and answers in the page's language. While the Gateway's address isn't set, it says the message was not sent. No phone number or e-mail is shown.
