@@ -11,6 +11,22 @@
   Done when:
   - The QA passes with the Gateway mocked, and no test sends to the real one.
   - The report says plainly what can only be proven on the live site: one real message, sent by him, seen in the inbox. It names the Cloudflare widget's hostname (alyhenr.github.io) as the thing to check if the anti-bot check refuses.
+- **Play Studio's painted opening (guache) on the site** (agreed) — The climb from the mountain to space becomes the full painted sequence you asked for, instead of a wipe between three stills.
+  Goal: scrolling the opening of /pt/ and /en/ plays Studio's painted sequence from vendor/studio/guache/ (0.1.0), forwards and back, with the page's texts and planets in place.
+  In:
+  - Name the module in `data-src` on `[data-sequencia]` in novo/pt/index.html and novo/en/index.html; novo/js/abertura.js already mounts it.
+  - `stageNovo` (.github/stage-site.mjs) publishes only what the page needs from vendor/studio/guache/: index.js, any module it imports and media/ whole. No source/ or previews/.
+  - Check that the texts and the planet buttons sit right over the drawings at the three held moments (progress 0 to .08, .44 to .56, .92 to 1), and adjust the page's timing if they don't.
+  - QA with the real package: both sizes, Chromium and WebKit, scrolling down, up and in jumps, and the return to the stills when it can't load.
+  - Measure the phone's weight again; update ARCHITECTURE.md and DESIGN.md, and remove the matching line from Fixes and chores.
+  Out: any edit inside vendor/studio/guache/ (a change goes back to Studio as a new version), new copy or layout, the previous site, publishing (his approval).
+  Done when:
+  - In /pt/ and /en/, at phone and desktop sizes, the sequence takes over from the stills without a flash and follows the scroll both ways.
+  - Texts and planet buttons line up with the drawings at the three held moments, shown in screenshots of both sizes.
+  - With reduced motion, Save-Data, a slow connection or a weak phone, no guache file is requested; if the module or its first part fails, the stills stay.
+  - The first painting's weight on a phone doesn't grow (0.33 MB today): the sequence loads only after `load`, and its measured total is in ARCHITECTURE.md.
+  - The staged site has the module and all its media, and none of Studio's source or previews; the full QA passes.
+  - The report says plainly that a real iPhone is untested and gives him the steps to try it on his phone before he approves the push.
 
 ## Ideas
 
