@@ -13,7 +13,7 @@ export const flow = {
   async run({ page, go, expect, shot, step }) {
     const fora = [], posts = [];
     let resposta;
-    await page.route((u) => !['127.0.0.1', 'localhost'].includes(u.hostname), (r) => { fora.push(r.request().url()); return r.abort(); });
+    await page.route((u) => u.protocol !== 'blob:' && !['127.0.0.1', 'localhost'].includes(u.hostname), (r) => { fora.push(r.request().url()); return r.abort(); });
 
     step('while sending is off: it checks the fields and says nothing was sent');
     await go('/_novo/pt/#contato');

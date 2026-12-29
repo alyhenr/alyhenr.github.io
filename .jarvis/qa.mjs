@@ -656,6 +656,13 @@ async function checks(qa, base) {
   });
 }
 
+// The demo is filmed in the machine's Chrome: Playwright's Chromium has no H.264, so it would film the stills.
+if (process.argv.includes('--record')) {
+  const { chromium } = await import('playwright-core');
+  const launch = chromium.launch.bind(chromium);
+  chromium.launch = (o) => launch({ ...o, channel: 'chrome' });
+}
+
 const steps = [
   { name: 'install', run: ['npm', 'ci', '--no-audit', '--no-fund'] },
   { name: 'syntax', run: async () => syntax(), onPaths: true },
