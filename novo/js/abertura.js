@@ -8,6 +8,9 @@ const raiz = document.documentElement;
 const DISSOLVE = 300; // ms: the stills fading over the sequence (site.css, .entrando)
 const LONGE = 12; // drawings behind the scroll that still pass for the same moment
 const PACIENCIA = 1500; // ms behind before the stills come back: a jump lands well within it (WebKit once took 1.1 s, on a busy machine)
+// Safari plays the sequence as a video. When that stalls, guache 0.1.0 moves to WebCodecs, where it can decode
+// without end, and WebKit never gives the memory back meanwhile (gigabytes in seconds): the stills stay instead.
+const SAFARI = /^Apple/.test(navigator.vendor);
 
 export function ligarAbertura() {
   const abertura = document.querySelector('[data-abertura]');
@@ -70,6 +73,7 @@ export function ligarAbertura() {
   }
   const entrar = () => trocar('entrando', DISSOLVE, () => trocar('com-sequencia'));
   let pronta = false;
+  let desistir = null; // takes the mounted sequence down, for the stills
   function acompanhar() {
     if (!pronta) return;
     const dentro = raiz.classList.contains('com-sequencia');
@@ -79,11 +83,15 @@ export function ligarAbertura() {
     } else if (!dentro) trocar();
     else if (!espera) espera = setTimeout(() => { espera = 0; if (pronta && atrasada()) trocar(); }, PACIENCIA);
   }
-  const olheiro = new MutationObserver(acompanhar);
+  const olheiro = new MutationObserver(() => {
+    if (SAFARI && host.firstElementChild?.dataset.road === 'webcodecs') desistir?.('Safari left its video for WebCodecs');
+    else acompanhar();
+  });
 
   function desmontar() {
     montagem++;
     pronta = false;
+    desistir = null;
     trocar();
     olheiro.disconnect();
     sequencia?.destroy();
@@ -101,7 +109,8 @@ export function ligarAbertura() {
       if (minha !== montagem) return;
       const size = emPe.matches ? 'phone' : 'desktop';
       desenhoEm = (p) => desenho(MEDIA[size].stops, p);
-      olheiro.observe(host, { subtree: true, attributeFilter: ['data-drawing'] });
+      desistir = falhou;
+      olheiro.observe(host, { subtree: true, attributeFilter: ['data-drawing', 'data-road'] });
       sequencia = mount(host, {
         size,
         progress: progresso(),
