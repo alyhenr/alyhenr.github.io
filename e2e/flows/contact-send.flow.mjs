@@ -28,7 +28,7 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 export const flow = {
   name: 'the contact form sends to the Gateway and shows each of its answers',
   // The browser logs each non-2xx answer and the cut connection as a failed resource load.
-  allow: [/Failed to load resource: the server responded with a status of (?:400|422|429|503)\b/, /Failed to load resource: net::ERR_FAILED/],
+  allow: [/Failed to load resource: the server responded with a status of (?:403|422|429|503)\b/, /Failed to load resource: net::ERR_FAILED/],
   async run({ page, go, expect, shot, step }) {
     const off = [];
     const posts = [];
@@ -84,7 +84,7 @@ export const flow = {
 
     step('turnstile_failed: the widget resets for a fresh token');
     const resets = await page.evaluate(() => window.__ts.resets);
-    await submit({ status: 400, body: { ok: false, error: 'turnstile_failed', message: 'Não deu para confirmar que você não é um robô. Tente de novo.' } });
+    await submit({ status: 403, body: { ok: false, error: 'turnstile_failed', message: 'Não deu para confirmar que você não é um robô. Tente de novo.' } });
     await status.getByText('Não deu para confirmar que você não é um robô. Tente de novo.').waitFor();
     expect((await page.evaluate(() => window.__ts.resets)) > resets, 'the widget was not reset after turnstile_failed');
 

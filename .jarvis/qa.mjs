@@ -28,10 +28,11 @@
  *   gateway      the contact form's request to the Gateway and its reading of each answer (js/contact.js)
  *   scene        js/scene/traco-wireframe.js is what tools/bundle-scene.mjs makes from Studio's
  *                package and three (pinned), and within the scene's 140 KB gzip budget
+ *   rede         cuts the network for every page the flows open (needs install; runs before any flow by itself)
  *   novo         the site the deploy publishes (novo/): staged into .qa/novo, its links, colours, frozen URLs, policy
  *                text, twin languages, timing, Gateway contract and first-load weight
  * There is no lint, typecheck, build or unit test in this codebase: those steps don't exist here.
- * Nothing runs against a live service: the contact flows abort every request off the local server,
+ * Nothing runs against a live service: every request off the local server is cut (e2e/flows/_rede.mjs),
  * and contact-send answers for the Gateway and Turnstile itself (mocks, in the flow).
  */
 import { spawnSync } from 'node:child_process';
@@ -41,6 +42,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { gzipSync } from 'node:zlib';
 import { webQa } from './web/kit.mjs';
+import { semSaida } from '../e2e/flows/_rede.mjs';
 import { stage, stageNovo, SITE_FILES } from '../.github/stage-site.mjs';
 import { OUT as SCENE_BUNDLE, check as sceneCheck } from '../tools/bundle-scene.mjs';
 
@@ -499,6 +501,8 @@ async function gateway() {
   eq(C.readAnswer(400, { ok: false, error: 'turnstile_failed', message: 'Verificação falhou.' }), { kind: 'turnstile', message: 'Verificação falhou.', fields: {}, retryAfter: null }, 'turnstile_failed');
   eq(C.readAnswer(429, { ok: false, error: 'rate_limited', message: 'Calma.' }, '30'), { kind: 'retry', message: 'Calma.', fields: {}, retryAfter: 30 }, '429 with Retry-After');
   eq(C.readAnswer(429, { ok: false, error: 'rate_limited', message: 'Calma.' }, null).retryAfter, null, '429 without Retry-After');
+  eq(C.readAnswer(429, {}, '600').retryAfter, 600, 'the Gateway\'s longest wait is kept whole');
+  eq(C.readAnswer(400, { ok: false, error: 'turnstile_missing' }).kind, 'turnstile', 'turnstile_missing');
   eq(C.readAnswer(429, {}, '9999').retryAfter, C.MAX_WAIT_S, 'Retry-After is capped');
   eq(C.readAnswer(429, {}, new Date(Date.now() + 20000).toUTCString()).retryAfter > 15, true, 'Retry-After as an HTTP date');
   eq(C.readAnswer(503, { ok: false, error: 'unavailable', message: 'Fora do ar.' }).kind, 'retry', '503 is a retry');
@@ -586,12 +590,22 @@ async function novo() {
   for (const no of ['', 'ana', 'ana@', '12345', 'ligue 1198765432']) eq(G.contatoValido(no), false, `refuses "${no}"`);
   eq(G.leitura(201, { ok: true }).tipo, 'enviado', '201');
   eq(G.leitura(201, null).tipo, 'enviado', '201 without a body');
-  eq(G.leitura(422, { ok: false, error: 'invalid_fields', fields: { email: { code: 'invalid', message: 'x' }, phone: {}, name: {} } }).campos, ['contato', 'nome'], '422 names the form\'s fields');
-  eq(G.leitura(400, { ok: false, error: 'turnstile_failed' }).tipo, 'robo', 'turnstile_failed');
+  const um = { code: 'one_of_required', message: 'Preencha pelo menos um destes campos.' };
+  eq(G.leitura(422, { ok: false, error: 'invalid_fields', fields: { email: um, phone: um, name: { code: 'required', message: 'x' } } }), { tipo: 'campos', campos: ['contato', 'nome'], espera: 0 }, '422 names the form\'s fields');
+  for (const f of [{ _: { code: 'not_text', message: 'x' } }, { cor: { code: 'unknown_field', message: 'x' } }]) eq(G.leitura(422, { ok: false, error: 'invalid_fields', fields: f }).tipo, 'erro', `422 about ${Object.keys(f)}, which the visitor can't fix`);
+  eq(G.leitura(403, { ok: false, error: 'turnstile_failed' }).tipo, 'robo', 'turnstile_failed');
+  eq(G.leitura(400, { ok: false, error: 'turnstile_missing' }).tipo, 'robo', 'turnstile_missing');
   eq(G.leitura(429, {}, '30'), { tipo: 'muitos', campos: [], espera: 30 }, '429 with Retry-After');
   eq(G.leitura(429, {}, null).espera, 0, '429 without Retry-After');
+  eq(G.leitura(429, {}, '600').espera, 600, 'the Gateway\'s longest wait is kept whole');
   eq(G.leitura(429, {}, '9999').espera, G.ESPERA_MAXIMA, 'Retry-After is capped');
   eq([G.leitura(503, null).tipo, G.leitura(404, {}).tipo], ['fora', 'erro'], '5xx and the rest');
+
+  // What is published sends: the real Gateway, and a key that isn't one of Cloudflare's test keys (1x…, 2x…, 3x…).
+  const conf = await import(pathToFileURL(join(NOVO, 'js/contact-config.js')).href + `?t=${Date.now()}`);
+  if (!/^https:\/\/[a-z0-9.-]+$/.test(conf.GATEWAY_URL)) out.push(`contact-config.js: GATEWAY_URL is "${conf.GATEWAY_URL}", not an https address without a path`);
+  if (!/^0x[\w-]{20,}$/.test(conf.TURNSTILE_SITE_KEY)) out.push(`contact-config.js: TURNSTILE_SITE_KEY is "${conf.TURNSTILE_SITE_KEY}", not a real widget's key`);
+  if (!/^pk_portfolio_\w+$/.test(conf.FORM_KEY)) out.push(`contact-config.js: FORM_KEY is "${conf.FORM_KEY}"`);
 
   // Studio's sequence: the module both pages name, with every drawing it fetches, and nothing else of the package.
   const pkg = 'vendor/studio/guache';
@@ -656,6 +670,23 @@ async function checks(qa, base) {
   });
 }
 
+/**
+ * The form's config names the real Gateway, so no page a flow opens reaches the network: every
+ * context both engines open gets `semSaida`. A step, since playwright-core only exists after `install`.
+ */
+async function rede() {
+  const { chromium, webkit } = await import('playwright-core');
+  for (const engine of [chromium, webkit]) {
+    const launch = engine.launch.bind(engine);
+    engine.launch = async (o) => {
+      const browser = await launch(o);
+      const newContext = browser.newContext.bind(browser);
+      browser.newContext = async (options) => semSaida(await newContext(options));
+      return browser;
+    };
+  }
+}
+
 // The demo is filmed in the machine's Chrome: Playwright's Chromium has no H.264, so it would film the stills.
 if (process.argv.includes('--record')) {
   const { chromium } = await import('playwright-core');
@@ -665,6 +696,7 @@ if (process.argv.includes('--record')) {
 
 const steps = [
   { name: 'install', run: ['npm', 'ci', '--no-audit', '--no-fund'] },
+  { name: 'rede', run: rede },
   { name: 'syntax', run: async () => syntax(), onPaths: true },
   { name: 'links', run: async () => links(), onPaths: true },
   { name: 'tokens', run: async () => tokens(), onPaths: true },
@@ -681,7 +713,7 @@ process.exit(
   await webQa({
     root: ROOT,
     steps,
-    need: ['install', 'published', 'novo'],
+    need: ['install', 'rede', 'published', 'novo'],
     build: { command: ['node', join(ROOT, '.jarvis/serve.mjs'), '{port}', SITE, NOVO] },
     checks,
   }),

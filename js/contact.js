@@ -14,7 +14,7 @@
 export const LIMITS = { name: 120, email: 254, phone: 32, message: 4000, estimate: 120 };
 
 /** The longest wait a 429 can impose on the button, in seconds. */
-export const MAX_WAIT_S = 120;
+export const MAX_WAIT_S = 600;
 
 /** Our copy, for answers that bring no message of their own. */
 export const MESSAGES = {
@@ -98,7 +98,7 @@ export function readAnswer(status, body, retryAfter = null) {
   const msg = (fallback) => (typeof b.message === 'string' && b.message.trim() ? b.message.trim() : fallback);
   const answer = (kind, message, fields = {}, wait = null) => ({ kind, message, fields, retryAfter: wait });
   if (status >= 200 && status < 300 && b.ok !== false) return answer('sent', msg(MESSAGES.sent));
-  if (b.error === 'turnstile_failed') return answer('turnstile', msg(MESSAGES.turnstile));
+  if (b.error === 'turnstile_failed' || b.error === 'turnstile_missing') return answer('turnstile', msg(MESSAGES.turnstile));
   if (b.error === 'invalid_fields' || status === 422) return answer('fields', msg(MESSAGES.fields), fieldMessages(b));
   if (status === 429) return answer('retry', msg(MESSAGES.rate), {}, waitSeconds(retryAfter, b));
   if (status >= 500) return answer('retry', msg(MESSAGES.unavailable));

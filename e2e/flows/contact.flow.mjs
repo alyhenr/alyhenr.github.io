@@ -1,13 +1,15 @@
 import { CONTACT } from './_lib.mjs';
+import { DESLIGADO } from './_rede.mjs';
 
-// Contact is the form only: no phone number or e-mail on the page. With the repo's config (the
-// Gateway's endpoint still empty, js/contact-config.js) the form validates and stops: no Turnstile,
+// Contact is the form only: no phone number or e-mail on the page. With sending off (an empty
+// GATEWAY_URL in js/contact-config.js, swapped in here) the form validates and stops: no Turnstile,
 // nothing leaves the page. Sending, with the Gateway mocked, is the contact-send flow.
 export const flow = {
   name: 'with no endpoint the contact form validates, says it did not send, and the page shows no phone or e-mail',
   async run({ page, go, expect, shot, step }) {
     const sent = [];
     await page.route((url) => !['127.0.0.1', 'localhost'].includes(url.hostname), (route) => { sent.push(route.request().url()); return route.abort(); });
+    await page.route('**/js/contact-config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: DESLIGADO }));
     page.on('request', (r) => { if (r.method() !== 'GET') sent.push(`${r.method()} ${r.url()}`); });
     await go('/#contato');
     const form = page.locator('[data-contact]');

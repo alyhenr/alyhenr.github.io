@@ -1,5 +1,6 @@
 // Helpers for the new portfolio's flows (novo/, served under /_novo/ by the QA).
 import { chromium } from 'playwright-core';
+import { semSaida } from './_rede.mjs';
 
 export const quieto = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -48,6 +49,7 @@ export async function comVideo({ page, engine, size }) {
   const outra = await chrome.newPage(size === 'phone'
     ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
     : { viewport: { width: 1440, height: 900 } });
+  await semSaida(outra.context());
   outra.setDefaultTimeout(15_000);
   const erros = [];
   outra.on('pageerror', (e) => erros.push(e.message));

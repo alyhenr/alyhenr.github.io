@@ -14,8 +14,9 @@ const TEXTOS = {
     semRobo: 'A verificação anti-robô não carregou. Recarregue a página e tente de novo.',
     robo: 'A verificação anti-robô não passou e já recomeçou. Tente de novo.',
     muitos: 'Muitos envios em pouco tempo. Espere um pouco e tente de novo.',
+    muitosMin: (n) => `Muitos envios em pouco tempo. Seu texto continua aqui: tente de novo em ${n} min.`,
     fora: 'O envio não está respondendo agora. Seu texto continua aqui: tente de novo em alguns minutos.',
-    rede: 'Parece que a conexão caiu. Seu texto continua aqui: tente de novo.',
+    rede: 'Não consegui enviar. Seu texto continua aqui: confira a conexão e tente de novo.',
     erro: 'Não deu para enviar. Tente de novo em alguns minutos.',
   },
   en: {
@@ -27,8 +28,9 @@ const TEXTOS = {
     semRobo: 'The anti-bot check didn’t load. Reload the page and try again.',
     robo: 'The anti-bot check didn’t pass and has started over. Try again.',
     muitos: 'Too many messages in a short time. Wait a little and try again.',
+    muitosMin: (n) => `Too many messages in a short time. Your text is still here. Try again in ${n} min.`,
     fora: 'Sending isn’t responding right now. Your text is still here: try again in a few minutes.',
-    rede: 'The connection seems to have dropped. Your text is still here: try again.',
+    rede: 'Your message couldn’t get through. Your text is still here: check your connection and try again.',
     erro: 'It couldn’t be sent. Try again in a few minutes.',
   },
 };
@@ -97,7 +99,7 @@ export function ligarContato(form) {
     if (r.espera) setTimeout(soltar, r.espera * 1000); else soltar();
     if (r.tipo === 'campos') return recusar(r.campos);
     if (r.tipo === 'enviado') form.reset();
-    dizer(T[r.tipo], r.tipo !== 'enviado');
+    dizer(r.tipo === 'muitos' && r.espera > 60 ? T.muitosMin(Math.ceil(r.espera / 60)) : T[r.tipo], r.tipo !== 'enviado');
   }
 
   form.addEventListener('submit', (e) => {
