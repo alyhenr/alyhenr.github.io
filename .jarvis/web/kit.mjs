@@ -24,7 +24,7 @@
  *
  * The api: `page` and `context` (Playwright's), `go(path)` and `reload()` (loads the guards expect),
  * `expect(cond, message)`, `shot(name)`, `step(label)` (names the step a failure reports), `url(path)`,
- * `base`, `engine`, `size`, `pass`. A flow that opens an error page on purpose lists its console
+ * `base`, `engine`, `size`, `pass`, and for the demo `caption(text)`, `check(fn)`, `offCamera(fn)` (below). A flow that opens an error page on purpose lists its console
  * line in `allow`.
  *
  * A Next.js project's `.jarvis/qa.mjs` (next.config.ts sets `distDir` from NEXT_DIST_DIR when it's set,
@@ -53,9 +53,22 @@
  * Its arguments are the QA contract's (webQa says how each is read): none runs everything; step
  * names, flow names (`home` or `e2e/flows/home.flow.mjs`), `flows` (every flow) or paths run a subset.
  *
- * `--record [--label "…"] [flows…]` replays flows in Chromium at both sizes with video into
- * .qa/showcase/ and writes .qa/showcase.json (the build's demo; .qa/qa-report.json is untouched).
- * Videos are .mp4 when ffmpeg is on PATH (Telegram and phones play it), else Playwright's .webm.
+ * `--record [--label "…"] [--lang en|pt-BR] [flows…]` films flows for people, in Chromium at both sizes, into
+ * .qa/showcase/ and writes .qa/showcase.json (the build's demo; .qa/qa-report.json is untouched). A demo is paced
+ * apart from the QA (demo.mjs, loaded only then): the flow's own calls travel to their target with a visible cursor,
+ * press, type and scroll at a speed the eye can follow, and leave each result on screen; a caption per step sits in a
+ * band above the page, never over it. Loads are cut out. Every flow gets this as it is; to tell it better:
+ *
+ *     await caption('Pick a free time');        // before the step; one or per language: { en: '…', 'pt-BR': '…' }
+ *     await check(async () => { … });           // only a test's business (an error case, a reload): not in the demo
+ *     await offCamera(async () => { … });       // runs in both, and is cut out of the film (a sign-in, seeding)
+ *     demo: async (api) => { … },               // beside run(): the main path told for people, instead of run()
+ *
+ * In a QA run a caption only names the step a failure reports. With no caption written, they're made from the actions
+ * ("Tap “Book”"). The language is `--lang`, else webQa's `demo: { lang }`, else English.
+ * Films are .mp4 and need ffmpeg on PATH; without it the flow is still paced, in Playwright's plain .webm.
+ *
+ * Both engines run silent (`launchSilent`): a page's sounds play in the flow and never reach the speakers.
  *
  * Playwright comes from the project: `playwright-core` pinned to PLAYWRIGHT_VERSION (its browsers:
  * `npx playwright-core@<version> install chromium webkit`). Everything else is Node's own.
@@ -96,11 +109,12 @@ const lastLines = (s, n = 15) => String(s).trim().split('\n').slice(-n).join('\n
 const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 80);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** `--record`, `--label <text>`, `--prepare`; the rest are names (steps, flows, paths). */
+/** `--record`, `--label <text>`, `--lang <language>`, `--prepare`; the rest are names (steps, flows, paths). */
 export function parseArgs(argv) {
-  const label = argv.includes('--label') ? argv[argv.indexOf('--label') + 1] ?? null : null;
-  const rest = argv.filter((a, i) => a !== '--label' && argv[i - 1] !== '--label');
-  return { record: rest.includes('--record'), prepare: rest.includes('--prepare'), label, names: rest.filter((a) => !a.startsWith('--')) };
+  const valued = ['--label', '--lang'];
+  const value = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] ?? null : null);
+  const rest = argv.filter((a, i) => !valued.includes(a) && !valued.includes(argv[i - 1]));
+  return { record: rest.includes('--record'), prepare: rest.includes('--prepare'), label: value('--label'), lang: value('--lang'), names: rest.filter((a) => !a.startsWith('--')) };
 }
 
 /**
@@ -124,6 +138,8 @@ export function createQa({ root = process.cwd(), argv = process.argv.slice(2), p
     flows,
     failures,
     error: null,
+    /** The demo's language, once a recording asked for one (browse). */
+    lang: null,
     rel: (p) => relative(root, p).split(sep).join('/'),
     /** An infrastructure problem (a browser that won't start, Docker down): the run is an error, not a fail. */
     fail(message) {
@@ -154,7 +170,7 @@ export function createQa({ root = process.cwd(), argv = process.argv.slice(2), p
       }
       const duration_s = +((Date.now() - t0) / 1000).toFixed(1);
       const status = message ? 'fail' : 'pass';
-      flows.push({ test, ac: [], status, duration_s, screenshots: out.screenshots ?? [], recording: out.recording ?? null, ...extra });
+      flows.push({ test, ac: [], status, duration_s, screenshots: out.screenshots ?? [], recording: out.recording ?? null, ...(out.captions ? { captions: out.captions } : {}), ...extra });
       if (message) failures.push({ test, ac: [], step: out.step ?? step, message, screenshot });
       console.log(`${message ? '✗' : '✓'} ${test} (${duration_s}s)${message ? `\n  ${message.split('\n').join('\n  ')}` : ''}`);
       return !message;
@@ -201,7 +217,7 @@ export function createQa({ root = process.cwd(), argv = process.argv.slice(2), p
       const duration_s = +((Date.now() - start) / 1000).toFixed(1);
       mkdirSync(QA, { recursive: true });
       if (args.record) {
-        const showcase = { run_id: runId, label: args.label, duration_s, status, flows: recordings, error: qa.error };
+        const showcase = { run_id: runId, label: args.label, lang: qa.lang, duration_s, status, flows: recordings, error: qa.error };
         writeFileSync(join(QA, 'showcase.json'), JSON.stringify(showcase, null, 2) + '\n');
         console.log(`\nSHOWCASE ${status}: ${recordings.filter((r) => r.recording).length} recording(s) of ${recordings.length} → .qa/showcase.json${qa.error ? ` · ${qa.error}` : ''}`);
       } else {
@@ -385,13 +401,107 @@ const pageState = () => {
 };
 
 /**
+ * Starts an engine with no sound: a flow's pages play, and nobody at the Mac hears them. Chromium gets no audio output
+ * at all. WebKit has no flag for that, so `silencePage` runs first in every page of every context.
+ */
+export async function launchSilent(pw, engine) {
+  if (engine !== 'webkit') return pw[engine].launch({ args: ['--mute-audio', '--disable-audio-output'] });
+  const browser = await pw.webkit.launch();
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await newContext(options);
+    await context.addInitScript(silencePage);
+    return context;
+  };
+  return browser;
+}
+
+/**
+ * Runs inside the page, before its own scripts: everything plays at zero volume, while the page reads back the volume
+ * it set. Volume rather than `muted`, because WebKit lets muted media start without a click and a flow would then pass
+ * where Safari blocks.
+ */
+function silencePage() {
+  const media = HTMLMediaElement.prototype;
+  const volume = Object.getOwnPropertyDescriptor(media, 'volume');
+  const wanted = new WeakMap();
+  const hush = (el) => {
+    if (volume.get.call(el) === 0) return;
+    wanted.set(el, volume.get.call(el));
+    volume.set.call(el, 0);
+  };
+  Object.defineProperty(media, 'volume', {
+    ...volume,
+    get() {
+      return wanted.get(this) ?? volume.get.call(this);
+    },
+    set(v) {
+      const n = Number(v);
+      if (!(n >= 0 && n <= 1)) return volume.set.call(this, v); // the browser's own error
+      const changed = n !== this.volume;
+      wanted.set(this, n);
+      if (volume.get.call(this) !== 0) volume.set.call(this, 0); // fires volumechange itself
+      else if (changed) this.dispatchEvent(new Event('volumechange'));
+    },
+  });
+  const play = media.play;
+  media.play = function () {
+    hush(this);
+    return play.call(this);
+  };
+  // Media that starts by itself: `autoplay` in the page's HTML, or on an element a script made.
+  for (const type of ['loadstart', 'play']) document.addEventListener(type, (e) => e.target instanceof HTMLMediaElement && hush(e.target), true);
+  const autoplay = Object.getOwnPropertyDescriptor(media, 'autoplay');
+  Object.defineProperty(media, 'autoplay', {
+    ...autoplay,
+    set(v) {
+      hush(this);
+      autoplay.set.call(this, v);
+    },
+  });
+
+  // Web Audio: what a page connects to the speakers goes through a gain of zero first.
+  if (window.AudioNode) {
+    const { connect, disconnect } = AudioNode.prototype;
+    const quiet = new WeakMap();
+    const speakers = (node) => node instanceof AudioDestinationNode && !(node.context instanceof OfflineAudioContext);
+    const through = (node) => {
+      if (!quiet.has(node)) {
+        const gain = node.context.createGain();
+        gain.gain.value = 0;
+        connect.call(gain, node);
+        quiet.set(node, gain);
+      }
+      return quiet.get(node);
+    };
+    AudioNode.prototype.connect = function (to, ...rest) {
+      if (!speakers(to) || to.context !== this.context) return connect.call(this, to, ...rest);
+      connect.call(this, through(to), ...rest);
+      return to;
+    };
+    AudioNode.prototype.disconnect = function (...args) {
+      if (speakers(args[0]) && quiet.has(args[0])) args[0] = quiet.get(args[0]);
+      return disconnect.apply(this, args);
+    };
+  }
+
+  if (window.speechSynthesis) {
+    const speak = SpeechSynthesis.prototype.speak;
+    SpeechSynthesis.prototype.speak = function (utterance) {
+      if (utterance instanceof SpeechSynthesisUtterance) utterance.volume = 0;
+      return speak.call(this, utterance);
+    };
+  }
+}
+
+/**
  * Runs browser flows against `base`. `pass` names the pass ('build' or 'dev'). Each flow runs in
  * every engine × size it allows (default: both engines, both sizes); `only` narrows engines and
  * sizes for the whole pass (the dev pass runs Chromium at desktop). `settle_ms` is the quiet time
  * after each flow; `warnings: true` also fails on console warnings. Recording (`qa.record`): Chromium,
- * both sizes, each with a video, into the showcase.
+ * both sizes, each with a film in `lang`, into the showcase.
  */
-async function browse(qa, { base, server = null, pass = 'build', flows: dir = 'e2e/flows', names = [], only = {}, settle_ms = pass === 'dev' ? 4000 : 1500, warnings = false, allow = [] }, recordings) {
+async function browse(qa, { base, server = null, pass = 'build', flows: dir = 'e2e/flows', names = [], only = {}, settle_ms = pass === 'dev' ? 4000 : 1500, warnings = false, allow = [], lang = null }, recordings) {
   let files = flowFiles(qa.root, dir);
   if (names.length) {
     const unknown = names.filter((n) => !files.some((f) => picks(qa.root, f, n)));
@@ -424,6 +534,19 @@ async function browse(qa, { base, server = null, pass = 'build', flows: dir = 'e
       ok = false;
     }
   }
+  let demo = null;
+  if (qa.record) {
+    demo = await import('./demo.mjs');
+    try {
+      qa.lang = demo.demoLang(qa.args.lang ?? lang);
+    } catch (e) {
+      return qa.flow(`${pass}: flows`, 'pick the language', () => e.message);
+    }
+    if (!demo.canFilm()) {
+      console.log('- no ffmpeg on PATH: the demo is a plain .webm, with no cursor and no captions (brew install ffmpeg)');
+      demo = null;
+    }
+  }
   const engines = qa.record ? ['chromium'] : only.engines ?? ENGINES;
   const sizes = only.sizes ?? Object.keys(SIZES);
   const shots = join(qa.root, '.qa', qa.record ? 'showcase' : 'screens');
@@ -436,7 +559,7 @@ async function browse(qa, { base, server = null, pass = 'build', flows: dir = 'e
     if (!runs.length) continue;
     let browser;
     try {
-      browser = await pw[engine].launch();
+      browser = await launchSilent(pw, engine);
     } catch (e) {
       const why = `${engine} did not start (npx playwright-core@${PLAYWRIGHT_VERSION} install ${engine}): ${String(e.message).split('\n')[0]}`;
       qa.fail(why);
@@ -447,12 +570,12 @@ async function browse(qa, { base, server = null, pass = 'build', flows: dir = 'e
       for (const r of runs) {
         const test = `${pass}: ${r.flow.name ?? r.id} (${engine}, ${r.size})`;
         const where = { flow: r.id, engine, size: r.size, pass };
-        const passed = await qa.flow(test, r.id, () => runFlow(qa, browser, r, { base, server, engine, pass, shots, settle_ms, warnings, allow }), where);
+        const passed = await qa.flow(test, r.id, () => runFlow(qa, browser, r, { base, server, engine, pass, shots, settle_ms, warnings, allow, demo }), where);
         ran++;
         ok &&= passed;
         if (qa.record) {
           const last = qa.flows.at(-1);
-          recordings.push({ test: r.id, ac: [], status: last.status, recording: last.recording, size: r.size, engine, stills: last.screenshots });
+          recordings.push({ test: r.id, ac: [], status: last.status, recording: last.recording, size: r.size, engine, stills: last.screenshots, captions: last.captions ?? [] });
         }
       }
     } finally {
@@ -475,14 +598,16 @@ async function browse(qa, { base, server = null, pass = 'build', flows: dir = 'e
 }
 
 /** One flow at one engine and size, in a fresh context. Returns { screenshots, recording }; throws with them on a failure. */
-async function runFlow(qa, browser, { id, flow, size }, { base, server, engine, pass, shots, settle_ms, warnings, allow }) {
-  const videoDir = qa.record ? mkdtempSync(join(tmpdir(), 'web-qa-video-')) : null;
+async function runFlow(qa, browser, { id, flow, size }, { base, server, engine, pass, shots, settle_ms, warnings, allow, demo }) {
+  const videoDir = qa.record && !demo ? mkdtempSync(join(tmpdir(), 'web-qa-video-')) : null;
   const viewport = SIZES[size].viewport;
   const ctx = await browser.newContext({ ...SIZES[size], ...flow.context, ...(videoDir ? { recordVideo: { dir: videoDir, size: viewport } } : {}) });
   if (flow.init) await ctx.addInitScript(...(Array.isArray(flow.init) ? flow.init : [flow.init]));
   const page = await ctx.newPage();
+  const director = demo ? await demo.direct(page, { phone: size === 'phone', lang: qa.lang }) : null;
   // A dev server compiles a page on its first request: its waits are longer.
-  page.setDefaultTimeout(flow.timeout_ms ?? (pass === 'dev' ? 60_000 : 15_000));
+  // A demo's steps take a person's time, and a wait the flow started beside a click counts it too.
+  page.setDefaultTimeout((flow.timeout_ms ?? (pass === 'dev' ? 60_000 : 15_000)) + (qa.record ? 20_000 : 0));
   page.setDefaultNavigationTimeout(pass === 'dev' ? 120_000 : 30_000);
   const logMark = server?.mark();
   const watch = guard(page, { allow: [...allow, ...(flow.allow ?? [])], warnings });
@@ -498,6 +623,15 @@ async function runFlow(qa, browser, { id, flow, size }, { base, server, engine, 
     pass,
     url,
     step: (label) => (out.step = label),
+    /** What this step shows, in the demo's language; in a QA run, only the name of the step. */
+    async caption(text) {
+      out.step = typeof text === 'string' ? text : (Object.values(text ?? {})[0] ?? out.step);
+      await director?.caption(text);
+    },
+    /** A part only a test needs: it runs in the QA and never in a demo. */
+    check: async (fn) => (qa.record ? undefined : fn()),
+    /** A part that must happen and nobody needs to see: cut out of the demo. */
+    offCamera: async (fn) => (director ? director.offCamera(fn) : fn()),
     async go(path = '/', opts = {}) {
       out.step = `open ${path}`;
       watch.expectLoad();
@@ -519,7 +653,7 @@ async function runFlow(qa, browser, { id, flow, size }, { base, server, engine, 
   };
   let error = null;
   try {
-    await flow.run(api);
+    await (qa.record && flow.demo ? flow.demo : flow.run).call(flow, api);
     out.step = 'after the flow';
     const loop = watch.loopDuringFlow() ?? (await watch.settle(settle_ms));
     const shown = loop ? [] : await page.evaluate(pageState).catch(() => []);
@@ -537,7 +671,19 @@ async function runFlow(qa, browser, { id, flow, size }, { base, server, engine, 
     } catch {}
   } finally {
     const video = page.video();
+    await director?.finish();
     await ctx.close().catch(() => {});
+    if (director) {
+      const file = join(shots, `${tag}.mp4`);
+      try {
+        out.captions = await director.film(browser, file);
+        if (out.captions) out.recording = qa.rel(file);
+        else error ??= new Error('the demo shows nothing: the flow opened no page');
+      } catch (e) {
+        error ??= e;
+      }
+      director.drop();
+    }
     if (video && videoDir) out.recording = await keepVideo(qa, await video.path().catch(() => null), join(shots, `${tag}.webm`));
     if (videoDir) rmSync(videoDir, { recursive: true, force: true });
   }
@@ -568,15 +714,16 @@ async function keepVideo(qa, from, to) {
  *   (none)                              every step, then both passes (scope all)
  *   <step…> | <flow…> | flows | <path…>  just those steps; those flows (or all: `flows`), after
  *                                        the steps the passes `need`; paths go to `onPaths` steps
- *   --record [--label "…"] [<flow…>]     the demo: those flows (or all) recorded, after `need`
+ *   --record [--label "…"] [--lang l] [<flow…>]  the demo: those flows (or all) recorded, after `need`
  *   --prepare                           nothing to prepare on the web: exits 0
  * steps: [{ name, run: [cmd, ...args] | async (qa) => message?, onPaths?: (paths) => [cmd, ...args] | true }]
  * (`true`: the step runs as it is whenever paths are given, like a typecheck).
  * `need`: the steps the passes can't run without (default ['build']). `checks(qa, base)`: plain
  * HTTP checks against the build server before its browser flows. `browse`: options for both passes
  * (warnings, allow, settle_ms), `devBrowse` for the dev pass (default: Chromium at desktop).
+ * `demo: { lang: 'pt-BR' }`: the language of its demos' captions (default English; `--lang` wins).
  */
-export async function webQa({ root, argv, steps = [], need = ['build'], build, dev = null, flows = 'e2e/flows', checks = null, browse: browseOpts = {}, devBrowse = {} }) {
+export async function webQa({ root, argv, steps = [], need = ['build'], build, dev = null, flows = 'e2e/flows', checks = null, browse: browseOpts = {}, devBrowse = {}, demo = {} }) {
   const qa = createQa({ root, argv });
   if (qa.args.prepare) return 0;
   const runStep = async (s) => {
@@ -607,7 +754,7 @@ export async function webQa({ root, argv, steps = [], need = ['build'], build, d
     if (!server) return;
     try {
       if (checks && !qa.record) await checks(qa, server.base);
-      if (!qa.error) await qa.browse({ base: server.base, server, pass: 'build', flows, names: picked, ...browseOpts });
+      if (!qa.error) await qa.browse({ base: server.base, server, pass: 'build', flows, names: picked, lang: demo.lang, ...browseOpts });
     } finally {
       await server.stop();
     }
