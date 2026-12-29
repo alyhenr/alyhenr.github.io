@@ -1,5 +1,6 @@
 // The new portfolio, first screen to last: choose a language, climb to space and come back.
 import { estado, quieto, semRede, subirAte } from './_novo.mjs';
+import { eTurnstile } from './_rede.mjs';
 
 export const flow = {
   name: 'the new portfolio: a language, the climb both ways, a planet',
@@ -45,10 +46,11 @@ export const flow = {
     expect((await estado(page)).ativo === 'espaco', 'closing a work lost the place in space');
 
     step('at the end there is a way to write to him');
+    expect(fora.length === 0, `before the form, the page asked other servers for ${fora.join(', ')}`);
     await page.getByRole('button', { name: 'Enviar mensagem' }).click();
     await page.getByRole('dialog', { name: 'Menu' }).getByLabel('Nome').waitFor();
     if (size === 'desktop') expect(await page.getByLabel('Nome').evaluate((e) => e === document.activeElement), 'the form does not have the focus');
     await quieto(page);
-    expect(fora.length === 0, `the page asked other servers for ${fora.join(', ')}`);
+    expect(fora.every(eTurnstile), `the page asked other servers for ${fora.join(', ')}`);
   },
 };

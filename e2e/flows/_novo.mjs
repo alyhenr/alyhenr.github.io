@@ -1,6 +1,6 @@
 // Helpers for the new portfolio's flows (novo/, served under /_novo/ by the QA).
 import { chromium } from 'playwright-core';
-import { semSaida } from './_rede.mjs';
+import { cortar, deFora, semSaida } from './_rede.mjs';
 
 export const quieto = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -26,7 +26,7 @@ export const estado = (page) => page.evaluate(() => ({
 /** Nothing leaves the machine. Returns the list of what tried to. */
 export async function semRede(page) {
   const fora = [];
-  await page.route((url) => url.protocol !== 'blob:' && !['127.0.0.1', 'localhost'].includes(url.hostname), (r) => { fora.push(r.request().url()); return r.abort(); });
+  await page.route(deFora, (r) => { fora.push(r.request().url()); return cortar(r); });
   return fora;
 }
 
