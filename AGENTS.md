@@ -51,6 +51,7 @@ Alysson's site on GitHub Pages, in Portuguese and English, in the Guache look (D
 - In `novo/js/telas.js`, the history follows the open dialogs one step at a time: `history.back()` lands later, so a second step asked for meanwhile can leave the page.
 - In `novo/`, a still's edge is a fixed mask that slides (`site.css`, `.vivo .quadro + .quadro .cena`): animating `mask-position` would repaint every frame.
 - Playwright's Chromium has no H.264: there the opening stays on the stills. `comVideo` (`e2e/flows/_novo.mjs`) opens the machine's Chrome for the flow that needs the sequence, and `--record` films in it. In WebKit its films load from `blob:` URLs: a flow that blocks the network lets those through.
+- Never run two WebKit pages with the film at once, nor force its WebCodecs road there (`data-road`) without a memory limit: on guache 0.1.0 it passed 4 GB in seconds. Close every browser and simulator you open.
 - The site started from zero (the owner, 26/12): reuse no code, style or asset of the previous one in it. `design/directions/` already follows this.
 - Round 2's `site.js` and `flow.js` are one file copied into each `design/history/round-2/NN-*/` (the `directions` step fails when they differ).
 - The opening's directions pin their frames and move them by the scroll: a test scrolls the page (`scrollBy`), since `scrollIntoView` on a frame does nothing.

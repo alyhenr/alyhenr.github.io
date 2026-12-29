@@ -31,6 +31,7 @@
 ## Ideas
 
 ## Fixes and chores
+- New portfolio, before the push: guache 0.1.0 decodes without end while the page rests on many drawings (28 of 54 rests tried; about 1,000 decodes a second and 124% of a core in Chrome). Asked of Studio on 29/12. When the new version arrives: add to `novo-guache` a check that nothing is decoded at rest on drawings 0 to 26, both ways, in both engines; then see if Safari's limit in `novo/js/abertura.js` is still needed.
 - New portfolio: publishing is committed (3d7ec9d, his word of 28/12) and done once the push is live. Waiting on him: which social networks show, and the unfinished works' names.
 - Proposed, waiting on the owner's word: remove the previous site's code (root pages, `css/`, `js/` but the form's config, `fonts/`, `img/`, `plugins/`, `vendor/`, the scene's tools, and their checks and flows). The Alvarás policy's word-for-word check reads the root copy today, so it needs another reference first.
 - New portfolio: try the climb, with Studio's sequence, on a real iPhone and a budget Android (tested in Chrome and Playwright's WebKit at phone size only). Watch for a pause of about a second the first time each part of the film comes in (at about 20, 35, 60 and 80% of the way up): Playwright's WebKit shows it now and then, inside Studio's module.
