@@ -11,7 +11,7 @@
   Done when:
   - The QA passes with the Gateway mocked, and no test sends to the real one.
   - The report says plainly what can only be proven on the live site: one real message, sent by him, seen in the inbox. It names the Cloudflare widget's hostname (alyhenr.github.io) as the thing to check if the anti-bot check refuses.
-- **Play Studio's painted opening (guache) on the site** (agreed) — The climb from the mountain to space becomes the full painted sequence you asked for, instead of a wipe between three stills.
+- **Play Studio's painted opening (guache) on the site** (building) — The climb from the mountain to space becomes the full painted sequence you asked for, instead of a wipe between three stills.
   Goal: scrolling the opening of /pt/ and /en/ plays Studio's painted sequence from vendor/studio/guache/ (0.1.0), forwards and back, with the page's texts and planets in place.
   In:
   - Name the module in `data-src` on `[data-sequencia]` in novo/pt/index.html and novo/en/index.html; novo/js/abertura.js already mounts it.
