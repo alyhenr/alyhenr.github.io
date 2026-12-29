@@ -1,16 +1,6 @@
 # Roadmap — Portfolio
 
 ## Queue
-- **Connect the new portfolio's contact form to the Gateway** (ready, direct) — He asked it on a call (2026-12-28): "connect the gateway [...] so that if someone messages anything we can see it in our inbox".
-  Goal: a message sent on the live portfolio reaches Jarvis's inbox.
-  In:
-  - js/contact-config.js: GATEWAY_URL = https://gateway.alyssonhra99.workers.dev and the real TURNSTILE_SITE_KEY, 0x4AAAAAAG7KDRq7of7MTPdF (public, from ROADMAP's deploy-day chore). The Gateway is live on Cloudflare since 22/12 and lists https://alyhenr.github.io as an allowed origin.
-  - Check the form against the Gateway's real contract (its README), including the 422's fields and the 429's Retry-After.
-  - Bring the docs in step with the new site being the published one (Jarvis's note of 28/12).
-  Out: the look; new fields; sending any real message from a test; publishing (his approval).
-  Done when:
-  - The QA passes with the Gateway mocked, and no test sends to the real one.
-  - The report says plainly what can only be proven on the live site: one real message, sent by him, seen in the inbox. It names the Cloudflare widget's hostname (alyhenr.github.io) as the thing to check if the anti-bot check refuses.
 - **Play Studio's painted opening (guache) on the site** (ready) — The climb from the mountain to space becomes the full painted sequence you asked for, instead of a wipe between three stills.
   Goal: scrolling the opening of /pt/ and /en/ plays Studio's painted sequence from vendor/studio/guache/ (0.1.0), forwards and back, with the page's texts and planets in place.
   In:
@@ -45,6 +35,7 @@
 - The Alvarás policy's Contato line shows an e-mail (verbatim from alvaras-pg's PRIVACY.md), the one contact left on the site; changing it means editing PRIVACY.md in the extension's repo first, then this copy, with the date in both.
 
 ## History
+- 2026-12-29: Connect the new portfolio's contact form to the Gateway
 - 2026-12-28: New portfolio in Guache: the painted opening and the site around it
 - 2026-12-27: New portfolio: two visual directions for the mountain-to-space scene
 - 2026-11-15: Connect the contact form
@@ -54,4 +45,3 @@
 - 2026-11-12: Design directions, round 2
 - 2026-11-12: Design directions
 - 2026-11-12: Publish only the site
-- 2026-11-12: Adopt into our standard
