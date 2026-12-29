@@ -32,8 +32,8 @@ Alysson's site on GitHub Pages, in Portuguese and English, in the Guache look (D
 - **Colours only from `novo/css/cores.css`**; nothing else hardcodes one (`novo` checks). In the previous site, colours and sizes only from `css/tokens.css` (`tokens`).
 - **`404.html` uses root-absolute paths only**; every other page uses relative paths for its depth.
 - **No dependencies in the site**: `package.json` is tooling only (playwright-core for the QA; three and esbuild, pinned, for the scene's committed bundle). Don't add a framework or build step without a roadmap item.
-- **Never let a test send the contact form anywhere**: the contact flows abort every request off the local server; `contact-send` answers for the Gateway and Turnstile itself (route mocks).
-- **The form's endpoint and Turnstile key live in `js/contact-config.js` only.** Committed with `GATEWAY_URL` empty (the form says "not sent") and Cloudflare's test key until the owner says deploy day; never commit a secret there (the site key is public).
+- **Never let a test send the contact form anywhere**: the config names the real Gateway, so the QA cuts every request off the local server, in every flow (`e2e/flows/_rede.mjs`, the `rede` step; `novo-rede` proves it's on), and `novo-contato` and `contact-send` answer for the Gateway and Turnstile themselves (route mocks). A flow that opens its own browser calls `semSaida` on its context. A form tried by hand on a local server is stopped only by Turnstile's hostnames: don't submit it.
+- **The form's endpoint and Turnstile key live in `js/contact-config.js` only.** They are the real ones (`novo` refuses an empty address or a test key); an empty `GATEWAY_URL` switches sending off and the form says so. Never commit a secret there (the site key is public).
 
 ## Adding things
 - **An extension**: `novo/plugins/<slug>/index.html` and `novo/plugins/<slug>/privacidade/index.html` (no scripts), and an item in the list in `novo/plugins/index.html`. Once submitted to a store, both paths go in the `FROZEN` list of `.jarvis/qa.mjs` (it is also checked in the previous site while that exists).

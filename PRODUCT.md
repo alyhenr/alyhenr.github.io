@@ -13,7 +13,7 @@ Alysson's site at alyhenr.github.io, in Portuguese and English: it is him, what 
 - **The climb** (`/pt/`, `/en/`): a painted mountaintop, "No momento, eu brinco com software.", and the scroll plays a painted film both ways: he lifts the drone, it climbs through the clouds, and space opens planet by planet.
 - **Works**: in space each planet is a work (Jarvis, Alvarás, Lab) that opens up close. Two more planets are pencilled in, without names.
 - **The menu**, game-style, holds the works, a few lines about him, the contact form and the language. No top bar, no footer.
-- **Contact by form only**: name, e-mail or phone, message, with a link to its privacy page. It is built to send to the Gateway, behind Cloudflare's Turnstile anti-bot check, and answers in the page's language. While the Gateway's address isn't set, it says the message was not sent. No phone number or e-mail is shown.
+- **Contact by form only**: name, e-mail or phone, message, with a link to its privacy page. It sends to the Gateway, which Jarvis's inbox is filled from, behind Cloudflare's Turnstile anti-bot check, and answers in the page's language. No phone number or e-mail is shown.
 - **The still version**: whoever asks for less motion, saves data or has a weak phone gets the same paintings, still. Without JavaScript everything still reads.
 - **Extensões** (`/plugins/`) and **Alvarás** (`/plugins/alvaras/`): what the extension does, screenshots, a privacy summary and the store buttons: Chrome Web Store (live) and Firefox (in review). Without scripts.
 - **Alvarás's privacy policy** (`/plugins/alvaras/privacidade/`): a verbatim copy of `PRIVACY.md` from the extension's repo (alvaras-pg). Its URL was submitted to the stores and is frozen.
@@ -27,7 +27,7 @@ Portuguese (pt-BR) and English, the same page in both. The extensions' pages are
 
 ## Personal data
 - No analytics and no cookies. The chosen language is kept in the visitor's own browser.
-- The contact form sends a visitor's name, e-mail or phone and message to the Gateway once its address is set; Turnstile loads when the visitor starts using the form.
+- The contact form sends a visitor's name, e-mail or phone and message to the Gateway; Turnstile loads when the visitor starts using the form.
 - The data-request e-mail shows only on the form's policy (both languages) and in the Alvarás policy's Contato section.
 
 ## The previous site (in the repo, not published)

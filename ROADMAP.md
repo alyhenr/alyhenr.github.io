@@ -1,7 +1,7 @@
 # Roadmap — Portfolio
 
 ## Queue
-- **Connect the new portfolio's contact form to the Gateway** (building, direct) — He asked it on a call (2026-12-28): "connect the gateway [...] so that if someone messages anything we can see it in our inbox".
+- **Connect the new portfolio's contact form to the Gateway** (ready, direct) — He asked it on a call (2026-12-28): "connect the gateway [...] so that if someone messages anything we can see it in our inbox".
   Goal: a message sent on the live portfolio reaches Jarvis's inbox.
   In:
   - js/contact-config.js: GATEWAY_URL = https://gateway.alyssonhra99.workers.dev and the real TURNSTILE_SITE_KEY, 0x4AAAAAAG7KDRq7of7MTPdF (public, from ROADMAP's deploy-day chore). The Gateway is live on Cloudflare since 22/12 and lists https://alyhenr.github.io as an allowed origin.
@@ -36,8 +36,8 @@
 - Proposed, waiting on the owner's word: remove the previous site's code (root pages, `css/`, `js/` but the form's config, `fonts/`, `img/`, `plugins/`, `vendor/`, the scene's tools, and their checks and flows). The Alvarás policy's word-for-word check reads the root copy today, so it needs another reference first.
 - New portfolio: try the climb, with Studio's sequence, on a real iPhone and a budget Android (tested in Chrome and Playwright's WebKit at phone size only). Watch for a pause of about a second the first time each part of the film comes in (at about 20, 35, 60 and 80% of the way up): Playwright's WebKit shows it now and then, inside Studio's module.
 - New portfolio: its policy (`novo/privacidade.html`) adds legitimate interest (LGPD art. 7º, IX) for messages that aren't about a job. The owner hasn't confirmed reading it.
-- Deploy day for the form: set `GATEWAY_URL` and the real `TURNSTILE_SITE_KEY` in `js/contact-config.js` (nothing else changes; the public site key is `0x4AAAAAAG7KDRq7of7MTPdF`, Managed mode, created 21/12, and Jarvis gives the Worker's address after the Gateway's first deploy), with alyhenr.github.io as the widget's hostname in Cloudflare and the Gateway's allowed origin. The Gateway must list `Retry-After` in `Access-Control-Expose-Headers` (else a 429 shows its message but the button doesn't wait).
-- `privacidade.html` was written from the brief and the owner's decisions, without the Gateway's docs/PRIVACY.md text (not in this repo; asked of Jarvis 13/11): bring its wording in line when that text arrives, and confirm 422's per-field shape (the form reads `fields` as an object or a list of `{field, message}`).
+- New portfolio's form, once it is live: the owner sends one real message and sees it in Jarvis's inbox; no test can prove that. If the anti-bot check refuses, check that the widget's hostnames in Cloudflare include alyhenr.github.io, then that the Gateway's Turnstile secret is this widget's.
+- `privacidade.html` was written from the brief and the owner's decisions, without the Gateway's docs/PRIVACY.md text (not in this repo; asked of Jarvis 13/11): bring its wording in line when that text arrives.
 - The privacy page is linked from the form's LGPD note only; a "Privacidade" link in every footer is six edits (the Alvarás pages too).
 - Pre-existing: on a WebKit phone, `/#contato` (every page's "Pedir orçamento") can land about a screen above the form, because the calculator above it grows after the jump.
 - traco-wireframe 1.0.1 is in (28/11): no console error, so the QA allows none. Check the 33 ms warm-frame gate on a real budget Android when one is at hand.

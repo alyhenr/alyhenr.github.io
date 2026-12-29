@@ -10,7 +10,7 @@ GitHub Pages, as a user page (repo `alyhenr/alyhenr.github.io`, served at the do
 - Our docs, design mockups, roadmap, QA and tooling stay in the (public) repo and are never served.
 - Pages serves `404.html` for any missing path, at any depth, and keeps that path in the address bar.
 
-There is no backend of its own, no database, no API keys and no environment variables. The contact form posts to the Gateway (a separate service that receives our sites' forms) behind Cloudflare Turnstile; both are set in `js/contact-config.js`, and while its endpoint is empty the form validates and says the request was not sent.
+There is no backend of its own, no database, no API keys and no environment variables. The contact form posts to the Gateway (a separate service that receives our sites' forms) behind Cloudflare Turnstile; both are set in `js/contact-config.js`. An empty endpoint there switches sending off: the form validates and says the message was not sent.
 
 ## The site (`novo/`)
 What the deploy publishes. `.github/stage-site.mjs <out> --novo` stages it as it sits at the domain's root, with `js/contact-config.js` and Studio's sequence copied in. Static HTML, CSS and ES modules, no build and no dependencies, and none of the previous site's code.
@@ -24,6 +24,9 @@ What the deploy publishes. `.github/stage-site.mjs <out> --novo` stages it as it
   - The texts and planets hold where the table holds (0–.08, .44–.56, .92–1); the `novo` step checks that, and the flow `novo-guache` compares the drawings there with the stills.
 - **Menu and works** (`js/telas.js`): native `<dialog>`s; each one open is a history entry, so Back closes it. `abertas` is what is on screen and the history follows it, one step at a time, since a step back only lands a moment after it is asked for.
 - **The form** (`js/contato.js`, `js/gateway.js`): the same Gateway contract and config as the previous site's form, without the estimate. It answers in the page's language with its own messages, always sends `locale: 'pt-BR'`, and loads Turnstile on the form's first focus.
+  - The Gateway's contract (its README and code, by Jarvis, 29/12): 422 `invalid_fields` has `fields` as an object of `{ code, message }` (with neither e-mail nor phone, `one_of_required` on both); 400 `turnstile_missing` and 403 `turnstile_failed` start the check over; 429 has `Retry-After` in whole seconds, 1 to 600 and readable by the page, and the button waits it out, saying how many minutes when it's over one. It takes 5 sends per address in 10 minutes, refused ones included.
+  - A refused key (401), a refused origin (403) and a crash (500) come without CORS headers, so the page can't tell them from a cut connection: it says the message couldn't get through.
+  - Turnstile's site key works only on the hostnames listed in its Cloudflare widget (alyhenr.github.io), and its secret is the Gateway's.
 - **Weight on a phone** (measured 28/12, text gzipped): 0.33 MB to the first painting, unchanged by the sequence, and 0.65 MB with the other two stills. After `load` the sequence adds 6.80 MB (parts of 1.19, 1.58, 2.28, 0.67 and 1.08), 7.46 MB in all; on a desktop it is 13.15 MB. The menu's pictures are 0.12 MB more, when it opens.
 
 ## The previous site (repo root, not published)
@@ -52,10 +55,10 @@ The Traço storefront, still in the repo and still tested. `.github/stage-site.m
   - It quotes through `js/estimate.js` (pure; the QA imports it in Node), which calls the agency's `quote()` from `vendor/web/prices/quote.mjs`. The math is the agency's, never ours.
   - "Levar para o contato" and each package's "Quero este" write the estimate line (and its short line, `calcShort`/`packageShort`) into the form, which validates (`validContact`: an e-mail or a phone with DDD).
 - **Sending the form** (`js/site.js` with `js/contact.js` and `js/contact-config.js`):
-  - `js/contact-config.js` is the one config place: `GATEWAY_URL` (empty until deploy day), `FORM_KEY` and `TURNSTILE_SITE_KEY` (Cloudflare's always-pass test key until then). Deploy day changes the endpoint and the key, nothing else.
+  - `js/contact-config.js` is the one config place: `GATEWAY_URL` , `FORM_KEY` and `TURNSTILE_SITE_KEY`, the real ones.
   - With an endpoint, the form keeps a 65 px box for the Turnstile widget from the start, and loads Cloudflare's script (explicit render, pt-BR, `flexible`) when the form is within 600 px of the screen or touched. The home's first load never fetches it.
-  - `js/contact.js` (pure; the QA's `gateway` step tests it in Node) holds the Gateway's contract: `submitUrl`, `submission` (the contact field becomes `email` or `phone`; the estimate's full text goes at the end of `message`, which the Gateway requires, and its short line in the 120-character `estimate`; every field cut to the Gateway's lengths) and `readAnswer` (201, 422 `invalid_fields` with per-field messages as an object or a list, `turnstile_failed`, 429 with Retry-After, 5xx, others). The Gateway's pt-BR `message` is shown as it comes; ours only fill in for an answer without one, and for a cut connection.
-  - While sending, the button is disabled and reads "Enviando…", and a second submit does nothing. After every answer the widget is reset (its token is single-use). A 429 keeps the button disabled for Retry-After (at most 120 s); the Gateway must list Retry-After in `Access-Control-Expose-Headers` for the page to read it. Success clears the form.
+  - `js/contact.js` (pure; the QA's `gateway` step tests it in Node) holds the Gateway's contract: `submitUrl`, `submission` (the contact field becomes `email` or `phone`; the estimate's full text goes at the end of `message`, which the Gateway requires, and its short line in the 120-character `estimate`; every field cut to the Gateway's lengths) and `readAnswer` (201, 422 `invalid_fields` with per-field messages as an object or a list, `turnstile_failed` and `turnstile_missing`, 429 with Retry-After, 5xx, others). The Gateway's pt-BR `message` is shown as it comes; ours only fill in for an answer without one, and for a cut connection.
+  - While sending, the button is disabled and reads "Enviando…", and a second submit does nothing. After every answer the widget is reset (its token is single-use). A 429 keeps the button disabled for Retry-After (at most 600 s, the Gateway's longest). Success clears the form.
   - Pacotes prontos is static HTML (crawlers, no JS), and the QA compares it with `prices.json`.
 - **Diagrams** (`js/flow.js`, Projetos): live SVG architecture diagrams (`[data-flow]`, packets along `path[data-wire]`, a log). They idle off screen, and reduced motion shows a still.
 - **Vendored packages** (`vendor/`): `vendor/web/prices/` is the web agency's catalogue (prices 1.1.0); `vendor/studio/traco-wireframe/` is Studio's scene (1.0.0), published only through its bundle and the plates made from it. Neither is edited here: ask the agency or Studio for a change and take the next version.
@@ -78,7 +81,8 @@ The Traço storefront, still in the repo and still tested. `.github/stage-site.m
 - `scene`: the committed bundle is what `tools/bundle-scene.mjs` makes now, and within 140 KB gzip.
 - A local link checker over the pages and the scripts' module imports and `new URL(…, import.meta.url)`.
 - `tokens`: no colour outside `css/tokens.css`.
-- `novo`: the site, staged into `.qa/novo`: its links and colours, the frozen URLs without scripts, the Alvarás policy word for word, the two languages' structure, the climb's timing, the Gateway's contract and a phone's first load.
+- `novo`: the site, staged into `.qa/novo`: its links and colours, the frozen URLs without scripts, the Alvarás policy word for word, the two languages' structure, the climb's timing, the Gateway's contract, the form's real config and a phone's first load.
+- `rede`: cuts the network for every page the flows open (`e2e/flows/_rede.mjs`), since the config names the real Gateway.
 - The other checks below are about the previous site, except `published`'s look at deploy.yml.
 - The frozen-URL checks: the store pages exist, have no script, and every page's nav links `/plugins/`.
 - `estimate`: the calculator's quotes against the agency's rules for the four tiers and every add-on, and Pacotes prontos against `prices.json`.
@@ -92,7 +96,7 @@ The Traço storefront, still in the repo and still tested. `.github/stage-site.m
   - `serve.mjs` is a zero-dependency stand-in for GitHub Pages: directory index, `.html` fallback, `404.html` with status 404.
   - The flows run in Chromium and WebKit, at desktop and phone sizes.
   - The production site has no separate dev server, so there is no dev pass.
-  - The `contact` flow runs the repo's config (no endpoint: nothing leaves the page); `contact-send` swaps `js/contact-config.js` for one with an endpoint and answers for the Gateway and Turnstile itself (a stub of its explicit-render API), so no test reaches either.
+  - `novo-contato` runs the site's form with sending off and then with the repo's own config; `contact` runs the previous one's with sending off, and `contact-send` with a made-up endpoint. They answer for the Gateway and Turnstile themselves (a stub of its explicit-render API), so no test reaches either.
 
 <!-- integrations:start (generated from jarvis.json `integrations` by `jarvis integrations docs`: change the bindings, not this block) -->
 ## Integrations
