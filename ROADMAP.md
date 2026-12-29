@@ -11,7 +11,7 @@
   Done when:
   - The QA passes with the Gateway mocked, and no test sends to the real one.
   - The report says plainly what can only be proven on the live site: one real message, sent by him, seen in the inbox. It names the Cloudflare widget's hostname (alyhenr.github.io) as the thing to check if the anti-bot check refuses.
-- **Play Studio's painted opening (guache) on the site** (building) — The climb from the mountain to space becomes the full painted sequence you asked for, instead of a wipe between three stills.
+- **Play Studio's painted opening (guache) on the site** (ready) — The climb from the mountain to space becomes the full painted sequence you asked for, instead of a wipe between three stills.
   Goal: scrolling the opening of /pt/ and /en/ plays Studio's painted sequence from vendor/studio/guache/ (0.1.0), forwards and back, with the page's texts and planets in place.
   In:
   - Name the module in `data-src` on `[data-sequencia]` in novo/pt/index.html and novo/en/index.html; novo/js/abertura.js already mounts it.
@@ -31,10 +31,9 @@
 ## Ideas
 
 ## Fixes and chores
-- New portfolio, when Studio delivers `guache`: name its module in `data-src` on `[data-sequencia]` in `novo/pt/` and `novo/en/`, stage its files (`stageNovo`), check both sizes and measure the phone's weight again.
 - New portfolio: publishing is committed (3d7ec9d, his word of 28/12) and done once the push is live. Waiting on him: which social networks show, and the unfinished works' names.
 - Proposed, waiting on the owner's word: remove the previous site's code (root pages, `css/`, `js/` but the form's config, `fonts/`, `img/`, `plugins/`, `vendor/`, the scene's tools, and their checks and flows). The Alvarás policy's word-for-word check reads the root copy today, so it needs another reference first.
-- New portfolio: try the climb on a real iPhone and a budget Android (tested in Chromium and WebKit at phone size only).
+- New portfolio: try the climb, with Studio's sequence, on a real iPhone and a budget Android (tested in Chrome and Playwright's WebKit at phone size only). Watch for a pause of about a second the first time each part of the film comes in (at about 20, 35, 60 and 80% of the way up): Playwright's WebKit shows it now and then, inside Studio's module.
 - New portfolio: its policy (`novo/privacidade.html`) adds legitimate interest (LGPD art. 7º, IX) for messages that aren't about a job. The owner hasn't confirmed reading it.
 - Deploy day for the form: set `GATEWAY_URL` and the real `TURNSTILE_SITE_KEY` in `js/contact-config.js` (nothing else changes; the public site key is `0x4AAAAAAG7KDRq7of7MTPdF`, Managed mode, created 21/12, and Jarvis gives the Worker's address after the Gateway's first deploy), with alyhenr.github.io as the widget's hostname in Cloudflare and the Gateway's allowed origin. The Gateway must list `Retry-After` in `Access-Control-Expose-Headers` (else a 429 shows its message but the button doesn't wait).
 - `privacidade.html` was written from the brief and the owner's decisions, without the Gateway's docs/PRIVACY.md text (not in this repo; asked of Jarvis 13/11): bring its wording in line when that text arrives, and confirm 422's per-field shape (the form reads `fields` as an object or a list of `{field, message}`).

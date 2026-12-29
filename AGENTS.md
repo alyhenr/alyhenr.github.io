@@ -12,7 +12,7 @@ Alysson's site on GitHub Pages, in Portuguese and English, in the Guache look (D
 
 ## The site: `novo/`
 - Published since the owner's word of 28/12/2026: deploy.yml stages with `--novo`, and `published` fails without it.
-- It shares no code, style or asset with the previous site, except the form's config: `js/contact-config.js`, copied in when it is staged. So look at it staged (Commands). A draft for his devices: `jarvis draft start portfolio _novo`, only when he asks for the link (Core blocks it in a build).
+- It shares no code, style or asset with the previous site, except the form's config: `js/contact-config.js`, copied in when it is staged, like Studio's sequence. So look at it staged (Commands). A draft for his devices: `jarvis draft start portfolio _novo`, only when he asks for the link (Core blocks it in a build).
 - `pt/index.html` and `en/index.html` are one page in two languages: every change goes in both (`novo` compares their structure). `privacidade.html` and `privacy.html` too, with the date.
 - No top bar, no footer, no job title, no list of technologies. His sentence opens it. What he hasn't decided stays hidden: social networks, the unfinished works' names, the blog.
 - Checks: `node .jarvis/qa.mjs novo`, and the flows `novo-*` (served under `/_novo/`).
@@ -22,13 +22,13 @@ Alysson's site on GitHub Pages, in Portuguese and English, in the Guache look (D
 - The rules marked (previous site) are about it.
 
 ## Rules
-- **Every push to `main` deploys to production** (`.github/workflows/deploy.yml`), and publishes only what `.github/stage-site.mjs --novo` stages: `novo/` whole, plus `js/contact-config.js`. So nothing of ours goes inside `novo/`. The repo itself is public, so nothing secret or private goes in it, ever.
+- **Every push to `main` deploys to production** (`.github/workflows/deploy.yml`), and publishes only what `.github/stage-site.mjs --novo` stages: `novo/` whole, plus `js/contact-config.js` and Studio's sequence (`vendor/studio/guache/`, its module and media). So nothing of ours goes inside `novo/`. The repo itself is public, so nothing secret or private goes in it, ever.
 - **Frozen URLs**: `/plugins/`, `/plugins/alvaras/` and `/plugins/alvaras/privacidade/` are submitted to the Chrome Web Store and Firefox Add-ons. Never move or delete them (`novo/plugins/…`; `novo` guards them, and `frozen-urls` the previous site's).
 - **Privacy policies are verbatim**: `novo/plugins/<slug>/privacidade/index.html` copies `PRIVACY.md` from the extension's repo word for word, and so does the previous site's `plugins/<slug>/privacidade/` (`novo` compares the two). Restyle freely; never reword. A change goes in all of them together, with the "Última atualização" date updated in each. Each extension has its own policy (a shared generic one is a rejection reason).
 - **Policies and extension pages work without JavaScript**: the three `plugins/` pages carry no `<script>` at all (reviewers and crawlers may not run JS). `novo` checks it (`frozen-urls` and `privacy-policy-without-js` for the previous site).
 - **Contact is the form only**: no phone number, e-mail or WhatsApp link on any page, and never the word "sênior". The exceptions are the data-request e-mail on the policies: the Alvarás policy's verbatim Contato line, `privacidade.html` and `privacy.html`. `novo` checks it, and `published` for the previous site.
 - **Prices come from the agency** (previous site): `vendor/web/prices/` is never edited here. The calculator's math is its `quote()`, and Pacotes prontos in `index.html` must match `prices.json` (`estimate` checks it). A new catalogue version is taken from the delivery hub and replaces the folder.
-- **Studio pieces are Studio's**: never build or imitate one: `guache`, the site's painted sequence (DESIGN.md, "The site: Guache"), or the previous site's. Never edit the traco-wireframe scene (`vendor/studio/traco-wireframe/`, as delivered); a change goes back to Studio as a new version. A new version replaces the folder, then `node tools/bundle-scene.mjs` rebuilds `js/scene/traco-wireframe.js` (never edited by hand) and `sh tools/plates.sh` remakes `img/plates/` from its plates.
+- **Studio pieces are Studio's**: never build or imitate one: `guache`, the site's painted sequence (DESIGN.md, "The site: Guache"), or the previous site's. Never edit `vendor/studio/guache/` or the traco-wireframe scene (`vendor/studio/traco-wireframe/`, as delivered); a change goes back to Studio as a new version. A new version replaces the folder, then `node tools/bundle-scene.mjs` rebuilds `js/scene/traco-wireframe.js` (never edited by hand) and `sh tools/plates.sh` remakes `img/plates/` from its plates.
 - **Colours only from `novo/css/cores.css`**; nothing else hardcodes one (`novo` checks). In the previous site, colours and sizes only from `css/tokens.css` (`tokens`).
 - **`404.html` uses root-absolute paths only**; every other page uses relative paths for its depth.
 - **No dependencies in the site**: `package.json` is tooling only (playwright-core for the QA; three and esbuild, pinned, for the scene's committed bundle). Don't add a framework or build step without a roadmap item.
@@ -50,6 +50,7 @@ Alysson's site on GitHub Pages, in Portuguese and English, in the Guache look (D
 - `scene` (QA step) fails when `js/scene/traco-wireframe.js` isn't what `tools/bundle-scene.mjs` makes, or is over 140 KB gzip: rebundle after `npm ci` (three or the package changed).
 - In `novo/js/telas.js`, the history follows the open dialogs one step at a time: `history.back()` lands later, so a second step asked for meanwhile can leave the page.
 - In `novo/`, a still's edge is a fixed mask that slides (`site.css`, `.vivo .quadro + .quadro .cena`): animating `mask-position` would repaint every frame.
+- Playwright's Chromium has no H.264: there the opening stays on the stills. `comVideo` (`e2e/flows/_novo.mjs`) opens the machine's Chrome for the flow that needs the sequence, and `--record` films in it. In WebKit its films load from `blob:` URLs: a flow that blocks the network lets those through.
 - The site started from zero (the owner, 26/12): reuse no code, style or asset of the previous one in it. `design/directions/` already follows this.
 - Round 2's `site.js` and `flow.js` are one file copied into each `design/history/round-2/NN-*/` (the `directions` step fails when they differ).
 - The opening's directions pin their frames and move them by the scroll: a test scrolls the page (`scrollBy`), since `scrollIntoView` on a frame does nothing.

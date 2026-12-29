@@ -6,21 +6,24 @@ Hand-written HTML, CSS and vanilla JavaScript. No framework, no build step at de
 ## Where it runs
 GitHub Pages, as a user page (repo `alyhenr/alyhenr.github.io`, served at the domain root).
 - `.github/workflows/deploy.yml` runs on **every push to `main`** (and by hand), so a push to main is a production deploy.
-- It stages the site with `.github/stage-site.mjs _site --novo` and uploads only that folder as the Pages artifact: `novo/` whole, at the domain's root, plus `js/contact-config.js`, with dotfiles left out.
+- It stages the site with `.github/stage-site.mjs _site --novo` and uploads only that folder as the Pages artifact: `novo/` whole, at the domain's root, plus `js/contact-config.js` and Studio's sequence (`vendor/studio/guache/`: `index.js` and `media/`), with dotfiles left out.
 - Our docs, design mockups, roadmap, QA and tooling stay in the (public) repo and are never served.
 - Pages serves `404.html` for any missing path, at any depth, and keeps that path in the address bar.
 
 There is no backend of its own, no database, no API keys and no environment variables. The contact form posts to the Gateway (a separate service that receives our sites' forms) behind Cloudflare Turnstile; both are set in `js/contact-config.js`, and while its endpoint is empty the form validates and says the request was not sent.
 
 ## The site (`novo/`)
-What the deploy publishes. `.github/stage-site.mjs <out> --novo` stages it as it sits at the domain's root, with `js/contact-config.js` copied in. Static HTML, CSS and ES modules, no build and no dependencies, and none of the previous site's code.
+What the deploy publishes. `.github/stage-site.mjs <out> --novo` stages it as it sits at the domain's root, with `js/contact-config.js` and Studio's sequence copied in. Static HTML, CSS and ES modules, no build and no dependencies, and none of the previous site's code.
 - **Languages**: `/` only chooses; `/pt/` and `/en/` are twin static pages. The choice is kept in `localStorage` (`idioma`) to have it already chosen next time. Changing it in the menu carries the scroll's progress over in `sessionStorage`.
 - **The climb** (`js/abertura.js`): `.abertura` is 480svh tall with a sticky stage. The scroll gives a progress 0–1; `js/momento.js` turns it into how much of each still is painted (`--r`), covered (`--s`) and how visible its text is (`--t`); the CSS does the rest with transforms.
 - **Two versions** (`js/modo.js`, before the first paint): `vivo` as above; `parado`, the three stills as plain pages, for reduced motion, Save-Data, 2G/3G or `deviceMemory` ≤ 2. Without JavaScript it is `parado` too, with the menu's sheets and the works laid out below.
-- **Studio's sequence**: requested on 28/12 (`design/scenes/02-guache.md` has the interface). When it arrives, `data-src` on `[data-sequencia]` in both pages names its module and `stageNovo` copies its files. It mounts after `load`, only in `vivo`; the stills stay in front until `onReady` and return on `onError`.
+- **Studio's sequence** (`vendor/studio/guache/` 0.1.0, its README has the interface): `data-src` on `[data-sequencia]` in both pages names it, and `stageNovo` copies its `index.js` and `media/` to the same path, nothing else of the package. It loads after `load`, only in `vivo`.
+  - The stills stay in front until `onReady`, then dissolve into it (`.entrando`, 300 ms, then `.com-sequencia`); `onError` or a failed import puts them back (`data-falha` on the host says why).
+  - It comes in five parts, and a part still on its way shows the nearest drawing it has. The page compares the canvas's `data-drawing` with the package's own table (`stops`): more than 12 drawings off for 1.5 s, and the stills stand in until it catches up. `data-drawing` isn't in Studio's README: check it on a new version.
+  - The texts and planets hold where the table holds (0–.08, .44–.56, .92–1); the `novo` step checks that, and the flow `novo-guache` compares the drawings there with the stills.
 - **Menu and works** (`js/telas.js`): native `<dialog>`s; each one open is a history entry, so Back closes it. `abertas` is what is on screen and the history follows it, one step at a time, since a step back only lands a moment after it is asked for.
 - **The form** (`js/contato.js`, `js/gateway.js`): the same Gateway contract and config as the previous site's form, without the estimate. It answers in the page's language with its own messages, always sends `locale: 'pt-BR'`, and loads Turnstile on the form's first focus.
-- **Weight on a phone** (measured 28/12, text gzipped): 0.33 MB to the first painting, 0.65 MB with the other two, 0.77 MB with the menu's pictures. Studio's estimate for the sequence is 5.5 MB more.
+- **Weight on a phone** (measured 28/12, text gzipped): 0.33 MB to the first painting, unchanged by the sequence, and 0.65 MB with the other two stills. After `load` the sequence adds 6.80 MB (parts of 1.19, 1.58, 2.28, 0.67 and 1.08), 7.46 MB in all; on a desktop it is 13.15 MB. The menu's pictures are 0.12 MB more, when it opens.
 
 ## The previous site (repo root, not published)
 The Traço storefront, still in the repo and still tested. `.github/stage-site.mjs <out>` without the flag stages it, for the QA only.

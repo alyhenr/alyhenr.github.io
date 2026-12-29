@@ -106,4 +106,4 @@ The look of `novo/`, chosen by the owner on 27/12/2026. The approved mockup and 
 - **Signature**: the red brush stroke marks the choice, and a sheet of cut paper answers it. Paper (`.papel`) is the only surface; its cut never has two equal sides.
 - **Fixed on screen**: Menu, and "Enviar mensagem" once in space. Nothing else.
 - **Phone framing** up to an aspect ratio of 13/20; wider windows use the desktop paintings.
-- **Studio piece**: `guache`, the painted sequence behind the climb, full screen, [design/scenes/02-guache.md](design/scenes/02-guache.md). Requested 28/12/2026; the stills hold its place.
+- **Studio piece**: `guache`, the painted sequence behind the climb, full screen, [design/scenes/02-guache.md](design/scenes/02-guache.md). Version 0.1.0 plays since 28/12/2026. The stills are its first frame, its fallback and the still version; they dissolve into it. A text or a planet's name shows only over a drawing that holds still, or is about to: names never arrive before their planets.

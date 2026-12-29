@@ -9,7 +9,7 @@
 | `novo/plugins/…` | The extensions' pages and the Alvarás policy at the same frozen addresses, no script |
 | `novo/projetos.html`, `novo/404.html` | The old Projetos address (goes to the works); not found |
 | `novo/js/modo.js` | In the head: moving or still version |
-| `novo/js/abertura.js`, `momento.js` | The climb and Studio's slot (`data-src` on `[data-sequencia]`); its timing, pure |
+| `novo/js/abertura.js`, `momento.js` | The climb, and Studio's sequence mounted in it (`vendor/studio/guache/`, `data-src` on `[data-sequencia]`); its timing, pure |
 | `novo/js/telas.js`, `pagina.js` | The dialogs and Back; the entry point |
 | `novo/js/contato.js`, `gateway.js` | The form in both languages; the Gateway's contract, pure |
 | `novo/css/cores.css`, `site.css` | Fonts and every colour; everything else |
@@ -75,6 +75,6 @@ Every page writes out the same header (`.site-head`, nav `aria-label="Site"`) an
 - `.jarvis/qa.mjs`: the QA (steps `install`, `syntax`, `links`, `tokens`, `frozen-urls`, `published`, `directions`, `estimate`, `gateway`, `scene`, `novo`; HTTP checks; flows, served from `.qa/novo` under `/_novo/` and `.qa/site`). `novo` checks the site. `estimate` holds the calculator's unit tests (figures worked out by hand from the agency's rules); `gateway` the form's request and answers (`js/contact.js`); `published` also scans the staged site for phones, e-mails, "sênior" and apps kept off it.
 - `.jarvis/serve.mjs`: local GitHub Pages stand-in (`[port] [root] [novo]`; root defaults to the repo).
 - `.jarvis/web/kit.mjs`: Jarvis's web QA kit (Jarvis-owned; never edit, re-apply the pack).
-- `e2e/flows/novo-*.flow.mjs`: the site (`novo-abertura`, `novo-menu`, `novo-parado` reduced motion, `novo-sem-js`, `novo-contato` with the Gateway mocked, `novo-sequencia` Studio's slot with a stand-in); `_novo.mjs` holds their helpers.
+- `e2e/flows/novo-*.flow.mjs`: the site (`novo-abertura`, `novo-menu`, `novo-parado` reduced motion, `novo-sem-js`, `novo-contato` with the Gateway mocked, `novo-guache` Studio's real sequence, `novo-guache-falha` it can't load, `novo-leve` the light visits that never ask for it, `novo-sequencia` its slot with a stand-in); `_novo.mjs` holds their helpers.
 - `e2e/flows/*.flow.mjs`, the previous site: `home`, `calculator`, `contact` (no endpoint: validates, says not sent), `contact-send` (the Gateway and Turnstile mocked: every answer), `privacy` (the policy without JS; the e-mail on no other page), `projetos`, `pages`, `extensions`, `privacy-policy-without-js`, `not-found`, `stage-reduced-motion`, `stage-without-js`, `stage-no-webgl`, `stage-weak-phone` (the plates-only cases: the scene never fetched), `stage-scene` (stand-in modules drive Studio's callbacks: ready, beat, a slow first frame then fast frames (live), slow frames (plates), an error), `stage-live` (the real scene, five beats both ways); `_lib.mjs` holds their helpers.
 - `package.json`, `package-lock.json`: pin `playwright-core` for the QA only.
