@@ -41,6 +41,7 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
   '.woff2': 'font/woff2',
+  '.mp4': 'video/mp4',
 };
 
 const isFile = (p) => existsSync(p) && statSync(p).isFile();

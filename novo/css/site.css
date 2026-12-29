@@ -89,11 +89,14 @@ kbd .i { width: 16px; height: 16px; margin: 0 -4px; }
 .vivo .capa { transform: translateY(calc((1 - var(--r, 1)) * -7% + var(--s, 0) * 9%)) scale(calc(1 + (1 - var(--r, 1)) * .2 + var(--s, 0) * .2)); }
 .vivo .quadro + .quadro .capa { top: 50cqh; transform: translateY(calc((1 - var(--r, 0)) * (110cqh - 7%) + var(--s, 0) * 9%)) scale(calc(1 + (1 - var(--r, 0)) * .2 + var(--s, 0) * .2)); }
 .sequencia { position: absolute; inset: 0; }
-html:not(.com-sequencia) .sequencia { visibility: hidden; }
+html:not(.entrando, .com-sequencia) .sequencia { visibility: hidden; }
+/* the stills keep their painted edges while they dissolve into the drawing behind, then are gone */
+.entrando .capa picture { opacity: 0; transition: opacity .3s linear; }
 .com-sequencia .quadro .cena { mask: none !important; transform: none !important; }
 .com-sequencia .quadro .capa { transform: none !important; }
 .com-sequencia .capa picture { visibility: hidden; }
 .com-sequencia .mundo { opacity: var(--t, 1); }
+.com-sequencia .mudo .mundo { pointer-events: none; } /* not there yet: nothing to press */
 
 .fala { position: absolute; left: var(--edge); top: 5.6svh; opacity: var(--t, 1); }
 .dia { color: var(--text); }

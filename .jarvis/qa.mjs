@@ -593,7 +593,28 @@ async function novo() {
   eq(G.leitura(429, {}, '9999').espera, G.ESPERA_MAXIMA, 'Retry-After is capped');
   eq([G.leitura(503, null).tipo, G.leitura(404, {}).tipo], ['fora', 'erro'], '5xx and the rest');
 
-  // A phone's first load (page, styles, scripts, fonts, the mountain): the direction's 0.35 MB.
+  // Studio's sequence: the module both pages name, with every drawing it fetches, and nothing else of the package.
+  const pkg = 'vendor/studio/guache';
+  const media = walkAll(join(ROOT, pkg, 'media')).map((f) => rel(f, ROOT));
+  eq(files.filter((f) => f.startsWith('vendor/')).sort(), [`${pkg}/index.js`, ...media].sort(), 'what is staged of vendor/');
+  for (const f of ['pt/index.html', 'en/index.html']) eq(read(f).match(/data-sequencia data-src="([^"]*)"/)?.[1], `../${pkg}/index.js`, `the sequence ${f} names`);
+  if (existsSync(join(NOVO, pkg, 'media/index.js'))) {
+    const { MEDIA } = await import(pathToFileURL(join(NOVO, pkg, 'media/index.js')).href);
+    for (const [size, limit] of [['phone', 7e6], ['desktop', 14e6]]) {
+      const { parts, stops } = MEDIA[size];
+      const missing = parts.filter((p) => !files.includes(`${pkg}/media/${p.file}`));
+      if (missing.length) { out.push(`the ${size} sequence lacks ${missing.map((p) => p.file)}`); continue; }
+      const bytes = parts.reduce((n, p) => n + statSync(join(NOVO, pkg, 'media', p.file)).size, 0);
+      if (bytes > limit) out.push(`the ${size} sequence is ${(bytes / 1e6).toFixed(2)} MB, over ${limit / 1e6}`);
+      // The texts and the planets sit on drawings that hold still.
+      for (const [a, b] of [[0, .08], [.44, .56], [.92, 1]]) {
+        const i = stops.findIndex(([p]) => p === a);
+        if (i < 0 || stops[i + 1]?.[0] !== b || stops[i + 1][1] !== stops[i][1]) out.push(`the ${size} sequence doesn't hold from ${a} to ${b}: check js/momento.js`);
+      }
+    }
+  }
+
+  // A phone's first load (page, styles, scripts, fonts, the mountain; the sequence comes after `load`): the direction's 0.35 MB.
   const gz = (f) => gzipSync(readFileSync(join(NOVO, f))).length;
   const first = files.filter((f) => /^(js|css)\/|^pt\/index|^img\/(tintas|borda|papel)\.svg$/.test(f)).reduce((n, f) => n + gz(f), 0)
     + files.filter((f) => f.endsWith('.woff2') || f === 'img/phone-montanha.webp').reduce((n, f) => n + statSync(join(NOVO, f)).size, 0);

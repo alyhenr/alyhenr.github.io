@@ -1,10 +1,13 @@
 // The opening: the scroll through .abertura becomes a progress from 0 to 1, and the page paints
-// that moment. Today with the three stills, each painted over the last from the top; when Studio's
-// sequence is there (data-src on [data-sequencia]), with its drawings, behind the same texts and
-// planets. Its interface: design/scenes/02-guache.md.
-import { faixa, momento, REPOUSO } from './momento.js';
+// that moment: with Studio's drawings (data-src on [data-sequencia], loaded after the page) behind the
+// texts and the planets, and until they are up, or if they can't be, with the three stills, each
+// painted over the last from the top. The sequence's interface: vendor/studio/guache/README.md.
+import { desenho, faixa, momento, REPOUSO } from './momento.js';
 
 const raiz = document.documentElement;
+const DISSOLVE = 300; // ms: the stills fading over the sequence (site.css, .entrando)
+const LONGE = 12; // drawings behind the scroll that still pass for the same moment
+const PACIENCIA = 1500; // ms behind before the stills come back: a jump lands well within it (WebKit once took 1.1 s, on a busy machine)
 
 export function ligarAbertura() {
   const abertura = document.querySelector('[data-abertura]');
@@ -18,6 +21,8 @@ export function ligarAbertura() {
   let sequencia = null;
   let montagem = 0;
   let pedido = false;
+  let desenhoEm = null; // progress → drawing, from the sequence's own table
+  let espera = 0; // the timer of a dissolve, or of a late drawing
 
   function pintar() {
     pedido = false;
@@ -38,8 +43,10 @@ export function ligarAbertura() {
       q.style.setProperty('--t', t.toFixed(3));
       q.classList.toggle('visto', r > 0 && s < 1);
       q.classList.toggle('ativo', i === ativo);
+      q.classList.toggle('mudo', t < .5);
     });
     sequencia?.update({ progress: p });
+    acompanhar();
   }
   const pedir = () => { if (!pedido) { pedido = true; requestAnimationFrame(pintar); } };
 
@@ -48,10 +55,37 @@ export function ligarAbertura() {
     pedir();
   }
 
-  /* Studio's sequence. The stills stay in front until its first drawing is up, and come back if it fails. */
+  /* Studio's sequence. The stills stay in front until its first drawing is up, and come back if it
+     fails or if the part the scroll asks for is still on its way: it would show the nearest drawing
+     it has, the mountain under the planets' names. */
+  function atrasada() {
+    const mostra = Number(host.firstElementChild?.dataset.drawing);
+    return Math.abs(mostra - desenhoEm?.(progresso())) > LONGE; // false when either isn't known
+  }
+  function trocar(classe, ms, depois) {
+    raiz.classList.remove('entrando', 'com-sequencia');
+    if (classe) raiz.classList.add(classe);
+    clearTimeout(espera);
+    espera = ms ? setTimeout(() => { espera = 0; depois(); }, ms) : 0;
+  }
+  const entrar = () => trocar('entrando', DISSOLVE, () => trocar('com-sequencia'));
+  let pronta = false;
+  function acompanhar() {
+    if (!pronta) return;
+    const dentro = raiz.classList.contains('com-sequencia');
+    if (!atrasada()) {
+      if (dentro) { clearTimeout(espera); espera = 0; }
+      else if (!raiz.classList.contains('entrando')) entrar();
+    } else if (!dentro) trocar();
+    else if (!espera) espera = setTimeout(() => { espera = 0; if (pronta && atrasada()) trocar(); }, PACIENCIA);
+  }
+  const olheiro = new MutationObserver(acompanhar);
+
   function desmontar() {
     montagem++;
-    raiz.classList.remove('com-sequencia');
+    pronta = false;
+    trocar();
+    olheiro.disconnect();
     sequencia?.destroy();
     sequencia = null;
     host.replaceChildren();
@@ -62,12 +96,16 @@ export function ligarAbertura() {
     const minha = montagem;
     const falhou = (motivo) => { if (minha === montagem) { desmontar(); host.dataset.falha = String(motivo?.message || motivo); } };
     try {
-      const { mount } = await import(new URL(host.dataset.src, location.href).href);
+      const modulo = new URL(host.dataset.src, location.href);
+      const [{ mount }, { MEDIA }] = await Promise.all([import(modulo.href), import(new URL('media/index.js', modulo).href)]);
       if (minha !== montagem) return;
+      const size = emPe.matches ? 'phone' : 'desktop';
+      desenhoEm = (p) => desenho(MEDIA[size].stops, p);
+      olheiro.observe(host, { subtree: true, attributeFilter: ['data-drawing'] });
       sequencia = mount(host, {
-        size: emPe.matches ? 'phone' : 'desktop',
+        size,
         progress: progresso(),
-        onReady: () => { if (minha === montagem) raiz.classList.add('com-sequencia'); },
+        onReady: () => { if (minha === montagem) { pronta = true; entrar(); } },
         onError: falhou,
       });
     } catch (e) { falhou(e); }
@@ -82,8 +120,9 @@ export function ligarAbertura() {
   }));
   calmo.addEventListener('change', () => {
     const p = progresso();
-    raiz.classList.toggle('vivo', !calmo.matches);
-    raiz.classList.toggle('parado', calmo.matches);
+    const parado = calmo.matches || 'leve' in raiz.dataset;
+    raiz.classList.toggle('vivo', !parado);
+    raiz.classList.toggle('parado', parado);
     irPara(p, false);
     montar();
   });

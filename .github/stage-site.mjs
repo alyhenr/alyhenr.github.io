@@ -22,6 +22,9 @@ export const SITE_DIRS = ['css', 'js', 'fonts', 'img', 'plugins'];
 /** Files the pages load from vendor/ (the rest of a vendored package, its README and CHANGELOG, stays). */
 export const SITE_FILES = ['vendor/web/prices/prices.json', 'vendor/web/prices/quote.mjs'];
 
+/** Studio's painted sequence: the site gets its module and its media/ whole, never its source or docs. */
+export const SEQUENCE = 'vendor/studio/guache';
+
 /** The paths (relative to the repo root) the previous site is made of. */
 export function sitePaths(root = REPO) {
   const pages = readdirSync(root, { withFileTypes: true })
@@ -46,7 +49,8 @@ export function stage(out, root = REPO) {
 }
 
 /**
- * Copies the site (novo/, whole) into `out` (emptied first), as it is at the root of the domain.
+ * Copies the site (novo/, whole) into `out` (emptied first), as it is at the root of the domain,
+ * with Studio's sequence at the same path it has in the repo.
  * The form's one config file is shared with the previous site: js/contact-config.js.
  */
 export function stageNovo(out, root = REPO) {
@@ -55,6 +59,7 @@ export function stageNovo(out, root = REPO) {
   rmSync(target, { recursive: true, force: true });
   cpSync(join(root, 'novo'), target, { recursive: true, filter: (src) => !basename(src).startsWith('.') });
   cpSync(join(root, 'js/contact-config.js'), join(target, 'js/contact-config.js'));
+  for (const p of ['index.js', 'media']) cpSync(join(root, SEQUENCE, p), join(target, SEQUENCE, p), { recursive: true, filter: (src) => !basename(src).startsWith('.') });
   return readdirSync(target).sort();
 }
 
