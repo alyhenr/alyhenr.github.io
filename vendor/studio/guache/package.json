@@ -1,0 +1,13 @@
+{
+  "name": "guache",
+  "version": "0.1.0",
+  "description": "A painted opening the page's scroll drives both ways: the mountain, the drone's release, the climb, the painted space.",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "alyhenr",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" }, "./media/*": "./media/*" },
+  "dependencies": {}
+}
